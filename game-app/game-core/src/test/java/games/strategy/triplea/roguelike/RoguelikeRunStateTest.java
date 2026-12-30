@@ -50,6 +50,36 @@ final class RoguelikeRunStateTest {
     assertThat(RoguelikeRunState.attackBonus(gameData, opponent, infantry)).isZero();
   }
   @Test
+  void capsProgressionAtSixWhileRetainingAllEarnedXp() {
+    final RoguelikeProfile profile = new RoguelikeProfile("Germany");
+    profile.awardCasualties(
+        "six-levels",
+        Map.of("infantry", new BigDecimal("600")),
+        true,
+        new BigDecimal("600"));
+    profile.awardCasualties(
+        "overflow",
+        Map.of("infantry", new BigDecimal("175.5")),
+        true,
+        new BigDecimal("175.5"));
+
+    final RoguelikeProfile.UnitTypeProgression infantry = profile.getProgression("infantry");
+    assertThat(infantry.getAttackLevel()).isEqualTo(6);
+    assertThat(infantry.getAttackXp()).isEqualByComparingTo("775.5");
+    assertThat(profile.getHighestUpgradeLevel()).isEqualTo(6);
+    final RoguelikeRunState state = RoguelikeRunState.fromProfile("Germany", profile);
+    final GameData gameData = mock(GameData.class);
+    final GameProperties properties = mock(GameProperties.class);
+    final GamePlayer germany = mock(GamePlayer.class);
+    final UnitType infantryType = mock(UnitType.class);
+    when(gameData.getProperties()).thenReturn(properties);
+    when(properties.get(RoguelikeRunState.GAME_PROPERTY_KEY)).thenReturn(state);
+    when(germany.getName()).thenReturn("Germany");
+    when(infantryType.getName()).thenReturn("infantry");
+    assertThat(RoguelikeRunState.attackBonus(gameData, germany, infantryType)).isEqualTo(6);
+  }
+
+  @Test
   void splitsCasualtyValueAcrossDistinctTypesWithoutLosingRemainder() {
     final Map<String, BigDecimal> split =
         RoguelikeProgressionService.splitValue(
