@@ -60,7 +60,8 @@ final class RoguelikeProfileStoreTest {
     assertThat(profile.getProgression("infantry").getAttackXp()).isEqualByComparingTo("7.5");
     assertThat(profile.getProgression("infantry").getDefenceXp()).isEqualByComparingTo("12.5");
     assertThat(profile.getCasualtiesInflicted()).isEqualByComparingTo("27.5");
-    assertThat(profile.getProcessedAwardIds()).containsExactly("battle-4/group-2", "battle-4/group-3");
+    assertThat(profile.getProcessedAwardIds())
+        .containsExactly("battle-4/group-2", "battle-4/group-3");
   }
 
   @Test
