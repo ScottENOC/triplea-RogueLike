@@ -44,7 +44,8 @@ final class AllianceTrackerChangeTest {
 
     change.invert().perform(data);
 
-    assertThat(alliances.getPlayersInAlliance("Old Axis")).containsExactlyInAnyOrder(selected, opponent);
+    assertThat(alliances.getPlayersInAlliance("Old Axis"))
+        .containsExactlyInAnyOrder(selected, opponent);
     assertThat(alliances.getAlliances()).containsExactly("Old Axis");
   }
 }
