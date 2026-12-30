@@ -76,6 +76,10 @@ public final class RoguelikeRunState implements Serializable {
         : state.defenceBonuses.getOrDefault(unitType.getName(), 0);
   }
 
+  public static boolean isActive(final GameData gameData) {
+    return getForAward(gameData) != null;
+  }
+
   static RoguelikeRunState getForAward(final GameData gameData) {
     final Object value = gameData.getProperties().get(GAME_PROPERTY_KEY);
     return value instanceof RoguelikeRunState state ? state : null;
