@@ -2,6 +2,7 @@ package games.strategy.triplea.roguelike;
 
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.GameState;
 import games.strategy.engine.data.Unit;
 import games.strategy.triplea.delegate.battle.BattleState;
 import games.strategy.triplea.delegate.battle.steps.fire.FiringGroup;
@@ -140,7 +141,7 @@ public final class RoguelikeProgressionService {
   }
 
   /** Persists a completed or failed life exactly once. */
-  public static boolean recordRunOutcome(final GameData gameData, final boolean won)
+  public static boolean recordRunOutcome(final GameState gameData, final boolean won)
       throws IOException {
     final RoguelikeRunState runState = RoguelikeRunState.getForAward(gameData);
     if (runState == null) {
