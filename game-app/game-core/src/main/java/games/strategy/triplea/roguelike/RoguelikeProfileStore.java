@@ -3,14 +3,14 @@ package games.strategy.triplea.roguelike;
 import games.strategy.engine.ClientFileSystemHelper;
 import games.strategy.triplea.roguelike.RoguelikeProfile.UnitTypeProgression;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -82,7 +82,7 @@ public final class RoguelikeProfileStore {
             unitType,
             new BigDecimal(
                 properties.getProperty(unitTypeKey(encodedType, ATTACK_XP_SUFFIX), "0")),
-            new java.math.BigDecimal(
+            new BigDecimal(
                 properties.getProperty(unitTypeKey(encodedType, DEFENCE_XP_SUFFIX), "0")));
       }
       for (final String encodedAward : splitList(properties.getProperty(AWARD_IDS_KEY, ""))) {
@@ -162,7 +162,7 @@ public final class RoguelikeProfileStore {
     return new String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8);
   }
 
-  private static java.util.List<String> splitList(final String value) {
+  private static List<String> splitList(final String value) {
     if (value.isBlank()) {
       return List.of();
     }
