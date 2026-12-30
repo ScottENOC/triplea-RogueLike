@@ -60,7 +60,8 @@ public final class RoguelikeProfile {
   }
 
   public UnitTypeProgression getProgression(final String unitType) {
-    return unitTypes.getOrDefault(requireText(unitType, "unitType"), UnitTypeProgression.empty());
+    return unitTypes.getOrDefault(
+        requireText(unitType, "unitType"), UnitTypeProgression.empty());
   }
 
   /**
@@ -200,7 +201,9 @@ public final class RoguelikeProfile {
     }
 
     private static BigDecimal normalize(final BigDecimal value) {
-      return value.stripTrailingZeros().scale() < 0 ? value.setScale(0) : value.stripTrailingZeros();
+      return value.stripTrailingZeros().scale() < 0
+          ? value.setScale(0)
+          : value.stripTrailingZeros();
     }
   }
 }
