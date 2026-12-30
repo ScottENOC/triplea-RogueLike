@@ -23,6 +23,8 @@ import games.strategy.triplea.delegate.data.BattleRecords;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.triplea.java.collections.IntegerMap;
 
 /**
@@ -208,7 +210,7 @@ public class ChangeFactory {
 
   /** Replaces all alliance memberships using a reversible GameData change. */
   public static Change replaceAlliances(
-      final GameState data, final java.util.Map<String, java.util.Set<String>> memberships) {
+      final GameState data, final Map<String, Set<String>> memberships) {
     return new AllianceTrackerChange(data, memberships);
   }
 
