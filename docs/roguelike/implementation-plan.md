@@ -61,7 +61,7 @@ A roguelike checkbox and starting-country selector are now available in local ga
 3. Add a run-scoped combat-stat modifier that applies only to the selected country and all its units of the matching type, including purchased units.
 4. Award attack/defence XP from the confirmed firing-group casualty step, with exact phase attribution, TUV valuation, fractional remainder and duplicate protection.
 5. Add tests for AA, bombardment, mixed firing groups, units destroyed in the same battle, reload/replay safety, and ordinary-mode non-interference.
-6. Add run/life/campaign summary and a focused UI for progression.
+6. Add the in-run progression view and final campaign summary; exercise both in a complete playable run.
 
 ## Non-goals for the foundation
 
