@@ -19,6 +19,7 @@ import games.strategy.engine.data.properties.GameProperties;
 import games.strategy.engine.framework.I18n;
 import games.strategy.triplea.Constants;
 import games.strategy.triplea.Properties;
+import games.strategy.triplea.roguelike.RoguelikeRunState;
 import games.strategy.triplea.UnitUtils;
 import games.strategy.triplea.delegate.Matches;
 import games.strategy.triplea.delegate.TechTracker;
@@ -1559,7 +1560,9 @@ public class UnitAttachment extends DefaultAttachment {
   }
 
   public int getAttack(final GamePlayer player) {
-    final int bonus = getTechTracker().getAttackBonus(player, getUnitType());
+    final int bonus =
+        getTechTracker().getAttackBonus(player, getUnitType())
+            + RoguelikeRunState.attackBonus(getData(), player, getUnitType());
     return Math.min(getData().getDiceSides(), Math.max(0, attack + bonus));
   }
 
@@ -1605,7 +1608,9 @@ public class UnitAttachment extends DefaultAttachment {
   }
 
   public int getDefense(final GamePlayer player) {
-    final int bonus = getTechTracker().getDefenseBonus(player, getUnitType());
+    final int bonus =
+        getTechTracker().getDefenseBonus(player, getUnitType())
+            + RoguelikeRunState.defenceBonus(getData(), player, getUnitType());
     int defenseValue = defense + bonus;
     if (defenseValue > 0 && getIsFirstStrike() && TechTracker.hasSuperSubs(player)) {
       final int superSubBonus = Properties.getSuperSubDefenseBonus(getData().getProperties());
