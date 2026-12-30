@@ -206,6 +206,12 @@ public class ChangeFactory {
     return new RelationshipChange(player, player2, currentRelation, newRelation);
   }
 
+  /** Replaces all alliance memberships using a reversible GameData change. */
+  public static Change replaceAlliances(
+      final GameState data, final java.util.Map<String, java.util.Set<String>> memberships) {
+    return new AllianceTrackerChange(data, memberships);
+  }
+
   /**
    * Mark units as having no movement (less than 0).
    *
