@@ -166,9 +166,15 @@ public final class RoguelikeProfile {
   void restoreStatistics(
       final long restoredLives,
       final long restoredTurns,
+      final long restoredWins,
+      final long restoredLosses,
       final BigDecimal restoredCasualties,
       final int restoredHighestUpgrade) {
-    if (restoredLives < 0 || restoredTurns < 0 || restoredHighestUpgrade < 0) {
+    if (restoredLives < 0
+        || restoredTurns < 0
+        || restoredWins < 0
+        || restoredLosses < 0
+        || restoredHighestUpgrade < 0) {
       throw new IllegalArgumentException("Profile statistics must not be negative");
     }
     if (restoredCasualties.signum() < 0) {
@@ -176,6 +182,8 @@ public final class RoguelikeProfile {
     }
     livesUsed = restoredLives;
     totalTurns = restoredTurns;
+    livesWon = restoredWins;
+    livesLost = restoredLosses;
     casualtiesInflicted = restoredCasualties;
     highestUpgradeLevel = restoredHighestUpgrade;
     recalculateHighestUpgrade();
