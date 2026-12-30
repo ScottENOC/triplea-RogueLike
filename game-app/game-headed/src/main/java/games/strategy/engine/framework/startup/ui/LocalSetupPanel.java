@@ -35,6 +35,7 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
     roguelikeMode.addActionListener(
         e -> {
           startingCountry.setEnabled(roguelikeMode.isSelected());
+          profileSummary.setVisible(roguelikeMode.isSelected());
           fireListener();
         });
     startingCountry.addActionListener(
@@ -70,6 +71,7 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
       }
     }
     startingCountry.setEnabled(roguelikeMode.isSelected());
+    profileSummary.setVisible(roguelikeMode.isSelected());
     updateProfileSummary();
 
     final JPanel controls = new JPanel();
