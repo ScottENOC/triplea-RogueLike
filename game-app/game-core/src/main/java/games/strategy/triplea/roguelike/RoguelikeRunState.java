@@ -8,8 +8,8 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.TreeMap;
+import java.util.UUID;
 
 /**
  * Run-scoped snapshot of a country's permanent progression.
