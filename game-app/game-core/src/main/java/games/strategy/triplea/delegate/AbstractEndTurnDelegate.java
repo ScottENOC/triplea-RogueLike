@@ -29,6 +29,7 @@ import games.strategy.triplea.attachments.TerritoryAttachment;
 import games.strategy.triplea.delegate.dice.RollDiceFactory;
 import games.strategy.triplea.delegate.remote.IAbstractForumPosterDelegate;
 import games.strategy.triplea.formatter.MyFormatter;
+import games.strategy.triplea.roguelike.RoguelikeProgressionService;
 import games.strategy.triplea.util.BonusIncomeUtils;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -233,6 +234,11 @@ public abstract class AbstractEndTurnDelegate extends BaseTripleADelegate
         && pa != null
         && !pa.getGiveUnitControl().isEmpty()) {
       changeUnitOwnership(bridge);
+    }
+    try {
+      RoguelikeProgressionService.recordCompletedTurn(data, player);
+    } catch (final java.io.IOException e) {
+      throw new IllegalStateException("Unable to persist roguelike campaign turn", e);
     }
     needToInitialize = false;
     showEndTurnReport(endTurnReport.toString());
