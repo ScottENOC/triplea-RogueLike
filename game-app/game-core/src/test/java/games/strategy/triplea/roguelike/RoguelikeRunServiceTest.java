@@ -13,6 +13,7 @@ import games.strategy.engine.data.RelationshipTypeList;
 import games.strategy.engine.data.properties.GameProperties;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -36,6 +37,7 @@ final class RoguelikeRunServiceTest {
     when(relationshipTypes.getDefaultWarRelationship()).thenReturn(mock(RelationshipType.class));
     when(relationshipTypes.getDefaultAlliedRelationship()).thenReturn(mock(RelationshipType.class));
     when(selectedPlayer.getName()).thenReturn("USSR");
+    when(selectedPlayer.getAttachments()).thenReturn(Map.of());
 
     final RoguelikeProfileStore store = new RoguelikeProfileStore(temporaryDirectory);
     final RoguelikeRunService service = new RoguelikeRunService(store);
