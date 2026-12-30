@@ -3,8 +3,6 @@ package games.strategy.engine.framework.startup.ui;
 import games.strategy.engine.framework.startup.launcher.ILauncher;
 import games.strategy.engine.framework.startup.launcher.LocalLauncher;
 import games.strategy.engine.framework.startup.mc.HeadedLaunchAction;
-import games.strategy.engine.framework.startup.mc.HeadedPlayerTypes;
-import games.strategy.engine.framework.startup.ui.PlayerTypes;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameSelectorModel;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
@@ -17,6 +15,7 @@ import javax.swing.Action;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import org.triplea.game.startup.SetupModel;
 import org.triplea.swing.SwingAction;
 
@@ -30,7 +29,12 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
 
   public LocalSetupPanel(final GameSelectorModel model) {
     gameSelectorModel = model;
-    roguelikeMode.addActionListener(e -> startingCountry.setEnabled(roguelikeMode.isSelected()));
+    roguelikeMode.addActionListener(
+        e -> {
+          startingCountry.setEnabled(roguelikeMode.isSelected());
+          fireListener();
+        });
+    startingCountry.addActionListener(e -> fireListener());
     layoutPlayerComponents(this, playerTypes, gameSelectorModel.getGameData());
     addRoguelikeControls();
     setupListeners();
@@ -51,11 +55,16 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
         .map(player -> player.getName())
         .forEach(startingCountry::addItem);
     if (previousSelection != null) {
-      startingCountry.setSelectedItem(previousSelection);
+      for (int index = 0; index < startingCountry.getItemCount(); index++) {
+        if (previousSelection.equals(startingCountry.getItemAt(index))) {
+          startingCountry.setSelectedItem(previousSelection);
+          break;
+        }
+      }
     }
     startingCountry.setEnabled(roguelikeMode.isSelected());
 
-    final javax.swing.JPanel controls = new javax.swing.JPanel();
+    final JPanel controls = new JPanel();
     controls.add(roguelikeMode);
     controls.add(new JLabel("Starting country:"));
     controls.add(startingCountry);
@@ -115,17 +124,6 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
   public Optional<ILauncher> getLauncher() {
     final String roguelikeCountry =
         roguelikeMode.isSelected() ? (String) startingCountry.getSelectedItem() : null;
-    if (roguelikeCountry != null) {
-      for (final PlayerSelectorRow row : playerTypes) {
-        if (!row.isHidden()) {
-          row.setPlayerEnabled(true);
-          row.setPlayerType(
-              row.getPlayerName().equals(roguelikeCountry)
-                  ? HeadedPlayerTypes.HUMAN_PLAYER.getLabel()
-                  : PlayerTypes.PRO_AI.getLabel());
-        }
-      }
-    }
     return Optional.of(
         LocalLauncher.create(
             gameSelectorModel,
