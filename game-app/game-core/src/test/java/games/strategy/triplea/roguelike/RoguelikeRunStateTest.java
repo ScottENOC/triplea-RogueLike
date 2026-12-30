@@ -6,7 +6,10 @@ import static org.mockito.Mockito.when;
 
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.Unit;
 import games.strategy.engine.data.UnitType;
+import games.strategy.triplea.delegate.battle.BattleState;
+import java.util.UUID;
 import games.strategy.engine.data.properties.GameProperties;
 import java.math.BigDecimal;
 import java.util.Map;
@@ -77,6 +80,28 @@ final class RoguelikeRunStateTest {
     when(germany.getName()).thenReturn("Germany");
     when(infantryType.getName()).thenReturn("infantry");
     assertThat(RoguelikeRunState.attackBonus(gameData, germany, infantryType)).isEqualTo(6);
+  }
+
+  @Test
+  void awardIdsDistinguishFiringSubgroupsThatShareAGroupName() {
+    final UUID battleId = UUID.randomUUID();
+    final Unit first = mock(Unit.class);
+    final Unit second = mock(Unit.class);
+    when(first.getId()).thenReturn(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+    when(second.getId()).thenReturn(UUID.fromString("00000000-0000-0000-0000-000000000002"));
+
+    final String firstAward =
+        RoguelikeProgressionService.createAwardId(
+            "run", battleId, 3, BattleState.Side.OFFENSE, "Air units", Set.of(first));
+    final String secondAward =
+        RoguelikeProgressionService.createAwardId(
+            "run", battleId, 3, BattleState.Side.OFFENSE, "Air units", Set.of(second));
+    final String replayedFirstAward =
+        RoguelikeProgressionService.createAwardId(
+            "run", battleId, 3, BattleState.Side.OFFENSE, "Air units", Set.of(first));
+
+    assertThat(firstAward).isNotEqualTo(secondAward);
+    assertThat(replayedFirstAward).isEqualTo(firstAward);
   }
 
   @Test
