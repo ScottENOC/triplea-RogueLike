@@ -73,15 +73,13 @@ public final class RoguelikeProgressionService {
     final Map<String, BigDecimal> xpByUnitType =
         splitValue(casualtyValue, eligibleUnitTypes);
     final String awardId =
-        runState.getRunId()
-            + ":"
-            + battleId
-            + ":"
-            + battleRound
-            + ":"
-            + firingSide.name()
-            + ":"
-            + firingGroup.getGroupName();
+        createAwardId(
+            runState.getRunId(),
+            battleId,
+            battleRound,
+            firingSide,
+            firingGroup.getGroupName(),
+            firingGroup.getFiringUnits());
 
     final RoguelikeProfileStore store = new RoguelikeProfileStore();
     final RoguelikeProfile profile = store.load(firingPlayer.getName());
@@ -91,6 +89,38 @@ public final class RoguelikeProgressionService {
     }
     store.save(profile);
     return true;
+  }
+
+  /**
+   * Builds a duplicate key that distinguishes firing groups whose display/group names are shared.
+   *
+   * <p>FiringGroup deliberately keeps the original groupName for every suicide-on-hit subgroup;
+   * the actual unit UUIDs provide the stable distinction while also keeping replayed callbacks
+   * idempotent.
+   */
+  static String createAwardId(
+      final String runId,
+      final UUID battleId,
+      final int battleRound,
+      final BattleState.Side firingSide,
+      final String groupName,
+      final Collection<Unit> firingUnits) {
+    final String unitIds =
+        firingUnits.stream()
+            .map(unit -> unit.getId().toString())
+            .sorted()
+            .collect(java.util.stream.Collectors.joining(","));
+    return runId
+        + ":"
+        + battleId
+        + ":"
+        + battleRound
+        + ":"
+        + firingSide.name()
+        + ":"
+        + groupName
+        + ":"
+        + unitIds;
   }
 
   static Map<String, BigDecimal> splitValue(
