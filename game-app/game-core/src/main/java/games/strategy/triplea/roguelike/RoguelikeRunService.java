@@ -6,7 +6,6 @@ import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.RelationshipType;
 import games.strategy.engine.data.changefactory.ChangeFactory;
-import games.strategy.engine.data.changefactory.ChangeFactory;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
