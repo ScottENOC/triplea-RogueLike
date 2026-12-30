@@ -111,6 +111,25 @@ final class RoguelikeProfileStoreTest {
   }
 
   @Test
+  void runOutcomesAreCountedOnceAndPersisted() throws Exception {
+    final RoguelikeProfileStore store = new RoguelikeProfileStore(temporaryDirectory);
+    final RoguelikeProfile profile = new RoguelikeProfile("Germany");
+
+    assertThat(profile.recordRunOutcome("life-1", false)).isTrue();
+    assertThat(profile.recordRunOutcome("life-1", true)).isFalse();
+    assertThat(profile.recordRunOutcome("life-2", true)).isTrue();
+    store.save(profile);
+
+    final RoguelikeProfile loaded = store.load("Germany");
+    assertThat(loaded.getLivesWon()).isEqualTo(1);
+    assertThat(loaded.getLivesLost()).isEqualTo(1);
+    assertThat(loaded.recordRunOutcome("life-1", true)).isFalse();
+    assertThat(loaded.recordRunOutcome("life-2", false)).isFalse();
+    assertThat(loaded.recordRunOutcome("life-3", false)).isTrue();
+    assertThat(loaded.getLivesLost()).isEqualTo(2);
+  }
+
+  @Test
   void missingProfileStartsEmpty() throws Exception {
     final RoguelikeProfile profile =
         new RoguelikeProfileStore(temporaryDirectory).load("Germany");
