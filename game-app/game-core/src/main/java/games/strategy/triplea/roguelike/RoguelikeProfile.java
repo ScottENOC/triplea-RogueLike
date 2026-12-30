@@ -1,9 +1,7 @@
 package games.strategy.triplea.roguelike;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -13,8 +11,8 @@ import java.util.TreeSet;
 /**
  * Permanent meta-progression for one starting-country profile.
  *
- * <p>Progress is keyed by unit type, not individual units. The stored XP is the unspent remainder;
- * levels are derived at 100 XP per level. This object is deliberately independent of GameData and
+ * <p>Progress is keyed by unit type, not individual units. Cumulative XP is retained so the number of levels and the fractional remainder can be derived
+ * without losing history. Each complete 100 XP grants one level. This object is deliberately independent of GameData and
  * ordinary save-game serialization.
  */
 public final class RoguelikeProfile {
