@@ -64,7 +64,8 @@ public final class RoguelikeRunService {
     profileStore.save(profile);
     final RoguelikeRunState runState =
         RoguelikeRunState.fromProfile(selectedPlayer.getName(), profile);
-    return ChangeFactory.setProperty(
-        RoguelikeRunState.GAME_PROPERTY_KEY, runState, gameData);
+    return new CompositeChange(
+        createOpposingAllianceChange(gameData, selectedPlayer),
+        ChangeFactory.setProperty(RoguelikeRunState.GAME_PROPERTY_KEY, runState, gameData));
   }
 }
