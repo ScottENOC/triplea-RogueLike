@@ -53,6 +53,10 @@ public final class RoguelikeRunState implements Serializable {
   }
 
 
+  public String getPlayerName() {
+    return playerName;
+  }
+
   public String getRunId() {
     return runId;
   }
