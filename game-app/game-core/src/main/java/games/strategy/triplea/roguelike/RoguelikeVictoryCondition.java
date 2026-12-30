@@ -2,6 +2,7 @@ package games.strategy.triplea.roguelike;
 
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.GameState;
+import games.strategy.engine.data.Unit;
 import java.util.List;
 import java.util.Objects;
 
@@ -38,8 +39,14 @@ public final class RoguelikeVictoryCondition {
     final boolean ownsTerritory =
         data.getMap().getTerritories().stream()
             .anyMatch(territory -> territory.getOwner().equals(player));
-    final boolean hasUnits =
-        data.getUnits().getUnits().stream().anyMatch(unit -> unit.getOwner().equals(player));
-    return ownsTerritory || hasUnits;
+    final boolean hasUnitsOnMap =
+        data.getMap().getTerritories().stream()
+            .flatMap(territory -> territory.getUnits().stream())
+            .anyMatch(unit -> unit.getOwner().equals(player));
+    final boolean hasUnitsHeldForPlacement =
+        data.getPlayerList().getPlayers().stream()
+            .flatMap(owner -> owner.getUnitCollection().stream())
+            .anyMatch(unit -> unit.getOwner().equals(player));
+    return ownsTerritory || hasUnitsOnMap || hasUnitsHeldForPlacement;
   }
 }
