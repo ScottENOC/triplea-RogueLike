@@ -4,6 +4,8 @@ import games.strategy.engine.framework.startup.launcher.ILauncher;
 import games.strategy.engine.framework.startup.launcher.LocalLauncher;
 import games.strategy.engine.framework.startup.mc.HeadedLaunchAction;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameSelectorModel;
+import games.strategy.triplea.roguelike.RoguelikeProfile;
+import games.strategy.triplea.roguelike.RoguelikeProfileStore;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
 import java.util.ArrayList;
@@ -26,6 +28,7 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
   private final List<PlayerSelectorRow> playerTypes = new ArrayList<>();
   private final JCheckBox roguelikeMode = new JCheckBox("Roguelike mode");
   private final JComboBox<String> startingCountry = new JComboBox<>();
+  private final JLabel profileSummary = new JLabel("Profile: select a starting country");
 
   public LocalSetupPanel(final GameSelectorModel model) {
     gameSelectorModel = model;
@@ -34,7 +37,11 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
           startingCountry.setEnabled(roguelikeMode.isSelected());
           fireListener();
         });
-    startingCountry.addActionListener(e -> fireListener());
+    startingCountry.addActionListener(
+        e -> {
+          updateProfileSummary();
+          fireListener();
+        });
     layoutPlayerComponents(this, playerTypes, gameSelectorModel.getGameData());
     addRoguelikeControls();
     setupListeners();
@@ -63,6 +70,7 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
       }
     }
     startingCountry.setEnabled(roguelikeMode.isSelected());
+    updateProfileSummary();
 
     final JPanel controls = new JPanel();
     controls.add(roguelikeMode);
@@ -82,8 +90,48 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
             new Insets(10, 5, 5, 5),
             0,
             0));
+    add(
+        profileSummary,
+        new GridBagConstraints(
+            0,
+            playerTypes.size() + 4,
+            4,
+            1,
+            0,
+            0,
+            GridBagConstraints.WEST,
+            GridBagConstraints.NONE,
+            new Insets(0, 10, 5, 5),
+            0,
+            0));
     revalidate();
     repaint();
+  }
+
+  private void updateProfileSummary() {
+    final String country = (String) startingCountry.getSelectedItem();
+    if (country == null) {
+      profileSummary.setText("Profile: select a starting country");
+      return;
+    }
+    try {
+      final RoguelikeProfile profile = new RoguelikeProfileStore().load(country);
+      profileSummary.setText(
+          "Profile — lives: "
+              + profile.getLivesUsed()
+              + " ("
+              + profile.getLivesWon()
+              + " wins / "
+              + profile.getLivesLost()
+              + " losses), turns: "
+              + profile.getTotalTurns()
+              + ", casualties: "
+              + profile.getCasualtiesInflicted().stripTrailingZeros().toPlainString()
+              + ", highest upgrade: "
+              + profile.getHighestUpgradeLevel());
+    } catch (final java.io.IOException e) {
+      profileSummary.setText("Profile unavailable: " + e.getMessage());
+    }
   }
 
   @Override
