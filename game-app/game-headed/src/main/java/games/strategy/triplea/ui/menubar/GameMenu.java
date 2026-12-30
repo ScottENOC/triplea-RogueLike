@@ -91,10 +91,12 @@ final class GameMenu {
         .addSeparator()
         .addMenuItemIf(
             RoguelikeRunState.isActive(gameData),
-            () ->
-                new JMenuItemBuilder("Roguelike Progression")
-                    .actionListener(() -> RoguelikeProgressionDialog.show(frame, gameData))
-                    .build())
+            () -> {
+              final JMenuItem item = new JMenuItem("Roguelike Progression");
+              item.addActionListener(
+                  event -> RoguelikeProgressionDialog.show(frame, gameData));
+              return item;
+            })
         .addMenuItem(
             new JMenuItemBuilder(
                     I18n.text("game.GameMenu.engineSettings"),
