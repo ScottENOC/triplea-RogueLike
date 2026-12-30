@@ -51,18 +51,6 @@ public final class RoguelikeRunState implements Serializable {
     return new RoguelikeRunState(playerName, UUID.randomUUID().toString(), attack, defence);
   }
 
-  /** Installs a snapshot into the game save without changing permanent profile data. */
-  public static RoguelikeRunState install(
-      final GameData gameData, final GamePlayer selectedPlayer, final RoguelikeProfile profile) {
-    Objects.requireNonNull(gameData);
-    Objects.requireNonNull(selectedPlayer);
-    if (!selectedPlayer.getName().equals(profile.getCountry())) {
-      throw new IllegalArgumentException("Profile country must match the selected player");
-    }
-    final RoguelikeRunState runState = fromProfile(selectedPlayer.getName(), profile);
-    gameData.getProperties().set(GAME_PROPERTY_KEY, runState);
-    return runState;
-  }
 
   public String getRunId() {
     return runId;
