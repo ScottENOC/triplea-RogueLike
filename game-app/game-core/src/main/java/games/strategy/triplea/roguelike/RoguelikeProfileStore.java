@@ -76,8 +76,10 @@ public final class RoguelikeProfileStore {
         final String unitType = decode(encodedType);
         profile.restoreUnitType(
             unitType,
-            new java.math.BigDecimal(properties.getProperty(unitTypeKey(encodedType, ATTACK_XP_SUFFIX), "0")),
-            new java.math.BigDecimal(properties.getProperty(unitTypeKey(encodedType, DEFENCE_XP_SUFFIX), "0")));
+            new java.math.BigDecimal(
+                properties.getProperty(unitTypeKey(encodedType, ATTACK_XP_SUFFIX), "0")),
+            new java.math.BigDecimal(
+                properties.getProperty(unitTypeKey(encodedType, DEFENCE_XP_SUFFIX), "0")));
       }
       for (final String encodedAward : splitList(properties.getProperty(AWARD_IDS_KEY, ""))) {
         profile.restoreProcessedAward(decode(encodedAward));
@@ -147,7 +149,9 @@ public final class RoguelikeProfileStore {
   }
 
   private static String encode(final String value) {
-    return Base64.getUrlEncoder().withoutPadding().encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    return Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
   }
 
   private static String decode(final String value) {
