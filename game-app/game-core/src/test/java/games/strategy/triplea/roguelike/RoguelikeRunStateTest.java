@@ -10,6 +10,7 @@ import games.strategy.engine.data.UnitType;
 import games.strategy.engine.data.properties.GameProperties;
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 final class RoguelikeRunStateTest {
@@ -47,4 +48,18 @@ final class RoguelikeRunStateTest {
     assertThat(RoguelikeRunState.attackBonus(gameData, selectedPlayer, artillery)).isZero();
     assertThat(RoguelikeRunState.attackBonus(gameData, opponent, infantry)).isZero();
   }
+  @Test
+  void splitsCasualtyValueAcrossDistinctTypesWithoutLosingRemainder() {
+    final Map<String, BigDecimal> split =
+        RoguelikeProgressionService.splitValue(
+            new BigDecimal("10"), Set.of("infantry", "artillery", "fighter"));
+
+    assertThat(split).hasSize(3);
+    assertThat(split.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add))
+        .isEqualByComparingTo("10");
+    assertThat(split.get("artillery")).isEqualByComparingTo("3.333333333333");
+    assertThat(split.get("fighter")).isEqualByComparingTo("3.333333333333");
+    assertThat(split.get("infantry")).isEqualByComparingTo("3.333333333334");
+  }
+
 }
