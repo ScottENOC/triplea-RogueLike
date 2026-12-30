@@ -7,15 +7,16 @@ import games.strategy.engine.framework.ServerGame;
 import games.strategy.engine.framework.message.PlayerListing;
 import games.strategy.engine.framework.startup.launcher.local.PlayerCountrySelection;
 import games.strategy.engine.framework.startup.mc.GameSelector;
+import games.strategy.engine.framework.startup.mc.HeadedPlayerTypes;
 import games.strategy.engine.framework.startup.ui.PlayerTypes;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameSelectorModel;
 import games.strategy.engine.player.Player;
-import games.strategy.triplea.roguelike.RoguelikeProfileStore;
-import games.strategy.triplea.roguelike.RoguelikeRunService;
 import games.strategy.engine.random.IRandomSource;
 import games.strategy.engine.random.PlainRandomSource;
 import games.strategy.net.LocalNoOpMessenger;
 import games.strategy.net.Messengers;
+import games.strategy.triplea.roguelike.RoguelikeProfileStore;
+import games.strategy.triplea.roguelike.RoguelikeRunService;
 import java.awt.Component;
 import java.util.Collection;
 import java.util.HashMap;
@@ -81,10 +82,12 @@ public class LocalLauncher implements ILauncher {
       if (roguelikeCountry != null) {
         final GamePlayer selectedPlayer = gameData.getPlayerList().getPlayerId(roguelikeCountry);
         if (selectedPlayer == null) {
-          throw new IllegalArgumentException("Unknown roguelike starting country: " + roguelikeCountry);
+          throw new IllegalArgumentException(
+              "Unknown roguelike starting country: " + roguelikeCountry);
         }
         final Change roguelikeStartChange =
-            new RoguelikeRunService(new RoguelikeProfileStore()).startRun(gameData, selectedPlayer);
+            new RoguelikeRunService(new RoguelikeProfileStore())
+                .startRun(gameData, selectedPlayer);
         gameData.performChange(roguelikeStartChange);
       }
       final Messengers messengers = new Messengers(new LocalNoOpMessenger());
@@ -139,14 +142,23 @@ public class LocalLauncher implements ILauncher {
         playerRows.stream()
             .collect(
                 Collectors.toMap(
-                    PlayerCountrySelection::getPlayerName, PlayerCountrySelection::getPlayerType));
+                    PlayerCountrySelection::getPlayerName,
+                    row ->
+                        roguelikeCountry == null || row.isHidden()
+                            ? row.getPlayerType()
+                            : row.getPlayerName().equals(roguelikeCountry)
+                                ? HeadedPlayerTypes.HUMAN_PLAYER
+                                : PlayerTypes.PRO_AI));
 
     final Map<String, Boolean> playersEnabled =
         playerRows.stream()
             .collect(
                 Collectors.toMap(
                     PlayerCountrySelection::getPlayerName,
-                    PlayerCountrySelection::isPlayerEnabled));
+                    row ->
+                        roguelikeCountry != null && !row.isHidden()
+                            ? true
+                            : row.isPlayerEnabled()));
 
     final PlayerListing playerListing =
         new PlayerListing(
