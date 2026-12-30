@@ -23,6 +23,7 @@ public final class RoguelikeProfile {
   private final String country;
   private final Map<String, UnitTypeProgression> unitTypes = new TreeMap<>();
   private final Set<String> processedAwardIds = new TreeSet<>();
+  private final Set<String> processedTurnIds = new TreeSet<>();
   private long livesUsed;
   private long totalTurns;
   private BigDecimal casualtiesInflicted = BigDecimal.ZERO;
@@ -42,6 +43,10 @@ public final class RoguelikeProfile {
 
   public Set<String> getProcessedAwardIds() {
     return Collections.unmodifiableSet(processedAwardIds);
+  }
+
+  public Set<String> getProcessedTurnIds() {
+    return Collections.unmodifiableSet(processedTurnIds);
   }
 
   public long getLivesUsed() {
@@ -109,6 +114,19 @@ public final class RoguelikeProfile {
     livesUsed++;
   }
 
+  /** Records a completed campaign turn once, even if the delegate is replayed after a save. */
+  public boolean recordCompletedTurn(final String runId, final long round) {
+    if (round < 0) {
+      throw new IllegalArgumentException("round must not be negative");
+    }
+    final String turnId = requireText(runId, "runId") + ":" + round;
+    if (!processedTurnIds.add(turnId)) {
+      return false;
+    }
+    recordTurns(1);
+    return true;
+  }
+
   public void recordTurns(final long turns) {
     if (turns < 0) {
       throw new IllegalArgumentException("turns must not be negative");
@@ -144,6 +162,10 @@ public final class RoguelikeProfile {
 
   void restoreProcessedAward(final String awardId) {
     processedAwardIds.add(requireText(awardId, "awardId"));
+  }
+
+  void restoreProcessedTurn(final String turnId) {
+    processedTurnIds.add(requireText(turnId, "turnId"));
   }
 
   private void recalculateHighestUpgrade() {
