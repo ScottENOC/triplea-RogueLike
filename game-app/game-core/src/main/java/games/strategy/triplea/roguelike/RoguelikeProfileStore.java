@@ -34,6 +34,7 @@ public final class RoguelikeProfileStore {
   private static final String HIGHEST_UPGRADE_KEY = "highestUpgradeLevel";
   private static final String UNIT_TYPES_KEY = "unitTypes";
   private static final String AWARD_IDS_KEY = "processedAwardIds";
+  private static final String TURN_IDS_KEY = "processedTurnIds";
   private static final String ATTACK_XP_SUFFIX = ".attackXp";
   private static final String DEFENCE_XP_SUFFIX = ".defenceXp";
 
@@ -88,6 +89,9 @@ public final class RoguelikeProfileStore {
       for (final String encodedAward : splitList(properties.getProperty(AWARD_IDS_KEY, ""))) {
         profile.restoreProcessedAward(decode(encodedAward));
       }
+      for (final String encodedTurn : splitList(properties.getProperty(TURN_IDS_KEY, ""))) {
+        profile.restoreProcessedTurn(decode(encodedTurn));
+      }
     } catch (final IllegalArgumentException e) {
       throw new IOException("Invalid roguelike profile data for " + country, e);
     }
@@ -119,6 +123,10 @@ public final class RoguelikeProfileStore {
     final TreeSet<String> encodedAwards = new TreeSet<>();
     profile.getProcessedAwardIds().forEach(id -> encodedAwards.add(encode(id)));
     properties.setProperty(AWARD_IDS_KEY, String.join(",", encodedAwards));
+
+    final TreeSet<String> encodedTurns = new TreeSet<>();
+    profile.getProcessedTurnIds().forEach(id -> encodedTurns.add(encode(id)));
+    properties.setProperty(TURN_IDS_KEY, String.join(",", encodedTurns));
 
     Files.createDirectories(profilesDirectory);
     final Path destination = profilePath(profile.getCountry());
