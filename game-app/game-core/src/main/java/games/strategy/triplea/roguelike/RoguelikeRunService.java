@@ -30,7 +30,8 @@ public final class RoguelikeRunService {
    * <p>The selected country is at war with every other player; all other players are allied with
    * one another. Existing map victory triggers and victory thresholds are disabled so the map's
    * original alliance objective cannot end a roguelike run prematurely. The caller must apply the
-   * returned change through DelegateBridge.addChange().
+   * returned change through GameData.performChange() before launch or DelegateBridge.addChange()
+   * during an active game.
    */
   public static Change createOpposingAllianceChange(
       final GameData gameData, final GamePlayer selectedPlayer) {
