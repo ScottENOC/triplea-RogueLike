@@ -80,6 +80,21 @@ final class RoguelikeRunStateTest {
   }
 
   @Test
+  void reportsActiveRunOnlyWhenRunSnapshotIsInstalled() {
+    final GameData gameData = mock(GameData.class);
+    final GameProperties properties = mock(GameProperties.class);
+    when(gameData.getProperties()).thenReturn(properties);
+    assertThat(RoguelikeRunState.isActive(gameData)).isFalse();
+
+    final GamePlayer selectedPlayer = mock(GamePlayer.class);
+    when(selectedPlayer.getName()).thenReturn("USA");
+    final RoguelikeRunState state =
+        RoguelikeRunState.fromProfile("USA", new RoguelikeProfile("USA"));
+    when(properties.get(RoguelikeRunState.GAME_PROPERTY_KEY)).thenReturn(state);
+    assertThat(RoguelikeRunState.isActive(gameData)).isTrue();
+  }
+
+  @Test
   void splitsCasualtyValueAcrossDistinctTypesWithoutLosingRemainder() {
     final Map<String, BigDecimal> split =
         RoguelikeProgressionService.splitValue(
