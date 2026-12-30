@@ -15,6 +15,7 @@ import games.strategy.triplea.attachments.ICondition;
 import games.strategy.triplea.attachments.PlayerAttachment;
 import games.strategy.triplea.attachments.TerritoryAttachment;
 import games.strategy.triplea.attachments.TriggerAttachment;
+import games.strategy.triplea.roguelike.RoguelikeProgressionService;
 import games.strategy.triplea.roguelike.RoguelikeRunState;
 import games.strategy.triplea.roguelike.RoguelikeVictoryCondition;
 import games.strategy.triplea.formatter.MyFormatter;
@@ -57,18 +58,22 @@ public class EndRoundDelegate extends BaseTripleADelegate {
             "Roguelike selected country is missing: " + runState.getPlayerName());
       }
       switch (RoguelikeVictoryCondition.evaluate(data, selectedPlayer)) {
-        case PLAYER_DEFEATED ->
-            signalGameOver(
+        case PLAYER_DEFEATED -> {
+          recordRoguelikeOutcome(data, false);
+          signalGameOver(
                 selectedPlayer.getName() + " has been eliminated.",
                 data.getPlayerList().getPlayers().stream()
                     .filter(player -> !player.equals(selectedPlayer))
                     .toList(),
                 bridge);
-        case COALITION_DEFEATED ->
-            signalGameOver(
+        }
+        case COALITION_DEFEATED -> {
+          recordRoguelikeOutcome(data, true);
+          signalGameOver(
                 "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition.",
                 Set.of(selectedPlayer),
                 bridge);
+        }
         case ONGOING -> {
           // Continue the run; all map-specific victory conditions are intentionally ignored.
         }
@@ -220,6 +225,14 @@ public class EndRoundDelegate extends BaseTripleADelegate {
       final Collection<GamePlayer> winners =
           data.getAllianceTracker().getPlayersInAlliance("Allies");
       signalGameOver("Allies" + victoryMessage, winners, bridge);
+    }
+  }
+
+  private static void recordRoguelikeOutcome(final GameState data, final boolean won) {
+    try {
+      RoguelikeProgressionService.recordRunOutcome(data, won);
+    } catch (final java.io.IOException e) {
+      throw new IllegalStateException("Unable to persist roguelike run outcome", e);
     }
   }
 
