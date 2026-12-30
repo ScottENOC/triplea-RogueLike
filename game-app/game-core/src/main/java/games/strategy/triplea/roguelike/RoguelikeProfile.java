@@ -189,13 +189,18 @@ public final class RoguelikeProfile {
     }
 
     public int getAttackLevel() {
-      return Math.min(
-          attackXp.divideToIntegralValue(XP_PER_LEVEL).intValueExact(), MAX_UPGRADE_LEVEL);
+      return levelForXp(attackXp);
     }
 
     public int getDefenceLevel() {
-      return Math.min(
-          defenceXp.divideToIntegralValue(XP_PER_LEVEL).intValueExact(), MAX_UPGRADE_LEVEL);
+      return levelForXp(defenceXp);
+    }
+
+    private static int levelForXp(final BigDecimal xp) {
+      final BigDecimal xpForMaximumLevel = XP_PER_LEVEL.multiply(BigDecimal.valueOf(MAX_UPGRADE_LEVEL));
+      return xp.compareTo(xpForMaximumLevel) >= 0
+          ? MAX_UPGRADE_LEVEL
+          : xp.divideToIntegralValue(XP_PER_LEVEL).intValueExact();
     }
 
     private UnitTypeProgression award(final BigDecimal xp, final boolean attacking) {
