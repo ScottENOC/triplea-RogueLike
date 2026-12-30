@@ -86,8 +86,6 @@ final class RoguelikeRunStateTest {
     when(gameData.getProperties()).thenReturn(properties);
     assertThat(RoguelikeRunState.isActive(gameData)).isFalse();
 
-    final GamePlayer selectedPlayer = mock(GamePlayer.class);
-    when(selectedPlayer.getName()).thenReturn("USA");
     final RoguelikeRunState state =
         RoguelikeRunState.fromProfile("USA", new RoguelikeProfile("USA"));
     when(properties.get(RoguelikeRunState.GAME_PROPERTY_KEY)).thenReturn(state);
