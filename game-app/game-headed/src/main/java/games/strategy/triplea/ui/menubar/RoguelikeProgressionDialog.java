@@ -50,15 +50,22 @@ final class RoguelikeProgressionDialog {
     summary.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
     summary.add(new JLabel("Country: " + profile.getCountry()));
     summary.add(new JLabel("Lives: " + profile.getLivesUsed()));
-    summary.add(new JLabel("Record: " + profile.getLivesWon() + " wins / " + profile.getLivesLost() + " losses"));
+    summary.add(
+        new JLabel(
+            "Record: " + profile.getLivesWon() + " wins / " + profile.getLivesLost() + " losses"));
     summary.add(new JLabel("Turns: " + profile.getTotalTurns()));
-    summary.add(new JLabel("Casualty value: " + profile.getCasualtiesInflicted().stripTrailingZeros().toPlainString()));
+    summary.add(
+        new JLabel(
+            "Casualty value: "
+                + profile.getCasualtiesInflicted().stripTrailingZeros().toPlainString()));
     summary.add(new JLabel("Peak upgrade: " + profile.getHighestUpgradeLevel()));
     panel.add(summary, BorderLayout.NORTH);
 
     final DefaultTableModel model =
         new DefaultTableModel(
-            new Object[] {"Unit type", "Attack XP", "Attack level", "Defence XP", "Defence level"},
+            new Object[] {
+              "Unit type", "Attack XP", "Attack level", "Defence XP", "Defence level"
+            },
             0) {
           @Override
           public boolean isCellEditable(final int row, final int column) {
@@ -80,13 +87,17 @@ final class RoguelikeProgressionDialog {
     table.setFillsViewportHeight(true);
     table.setAutoCreateRowSorter(true);
     final JScrollPane scroll = new JScrollPane(table);
-    scroll.setPreferredSize(new Dimension(720, Math.min(420, Math.max(150, model.getRowCount() * 24 + 36))));
+    scroll.setPreferredSize(
+        new Dimension(720, Math.min(420, Math.max(150, model.getRowCount() * 24 + 36))));
     panel.add(scroll, BorderLayout.CENTER);
 
     if (model.getRowCount() == 0) {
       panel.add(new JLabel("No unit types have earned progression yet."), BorderLayout.SOUTH);
     }
     JOptionPane.showMessageDialog(
-        parent, panel, "Roguelike Progression — " + profile.getCountry(), JOptionPane.PLAIN_MESSAGE);
+        parent,
+        panel,
+        "Roguelike Progression — " + profile.getCountry(),
+        JOptionPane.PLAIN_MESSAGE);
   }
 }
