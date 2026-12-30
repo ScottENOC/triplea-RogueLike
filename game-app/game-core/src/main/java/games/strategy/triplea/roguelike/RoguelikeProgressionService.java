@@ -182,13 +182,13 @@ public final class RoguelikeProgressionService {
     if (!profile.getUnitTypes().isEmpty()) {
       summary.append("<br/><b>Unit progression</b>: ");
       boolean first = true;
-      for (final Map.Entry<String, UnitTypeProgression> entry :
+      for (final Map.Entry<String, RoguelikeProfile.UnitTypeProgression> entry :
           profile.getUnitTypes().entrySet()) {
         if (!first) {
           summary.append("; ");
         }
         first = false;
-        final UnitTypeProgression progression = entry.getValue();
+        final RoguelikeProfile.UnitTypeProgression progression = entry.getValue();
         summary
             .append(entry.getKey())
             .append(" ATK ")
