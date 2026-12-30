@@ -160,7 +160,7 @@ public final class RoguelikeProfile {
     return value;
   }
 
-  /** XP remainders for one unit type. */
+  /** Cumulative attack and defence XP for one unit type. */
   public static final class UnitTypeProgression {
     private final BigDecimal attackXp;
     private final BigDecimal defenceXp;
