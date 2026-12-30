@@ -57,6 +57,13 @@ public class AllianceTracker implements Serializable {
     alliances.put(player, allianceName);
   }
 
+  /** Replaces all alliance memberships for one player. Intended to be invoked by a Change. */
+  public void setAlliancesForPlayer(
+      final GamePlayer player, final Collection<String> allianceNames) {
+    alliances.removeAll(player);
+    alliances.putAll(player, allianceNames);
+  }
+
   /**
    * Returns a set of all the games alliances, this will return an empty set if you aren't using
    * alliances.

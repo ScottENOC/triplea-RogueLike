@@ -13,4 +13,6 @@ public interface PlayerCountrySelection {
   PlayerTypes.Type getPlayerType();
 
   boolean isPlayerEnabled();
+
+  boolean isHidden();
 }

@@ -250,6 +250,11 @@ public class PlayerSelectorRow implements PlayerCountrySelection {
     }
   }
 
+  @Override
+  public boolean isHidden() {
+    return player.isHidden();
+  }
+
   void setDefaultPlayerType() {
     if (player.isDefaultTypeAi()) {
       playerTypes.setSelectedItem(PlayerTypes.PRO_AI.getLabel());

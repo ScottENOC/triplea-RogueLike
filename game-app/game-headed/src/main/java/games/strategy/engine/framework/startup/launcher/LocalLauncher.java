@@ -1,10 +1,13 @@
 package games.strategy.engine.framework.startup.launcher;
 
+import games.strategy.engine.data.Change;
 import games.strategy.engine.data.GameData;
+import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.framework.ServerGame;
 import games.strategy.engine.framework.message.PlayerListing;
 import games.strategy.engine.framework.startup.launcher.local.PlayerCountrySelection;
 import games.strategy.engine.framework.startup.mc.GameSelector;
+import games.strategy.engine.framework.startup.mc.HeadedPlayerTypes;
 import games.strategy.engine.framework.startup.ui.PlayerTypes;
 import games.strategy.engine.framework.startup.ui.panels.main.game.selector.GameSelectorModel;
 import games.strategy.engine.player.Player;
@@ -12,6 +15,8 @@ import games.strategy.engine.random.IRandomSource;
 import games.strategy.engine.random.PlainRandomSource;
 import games.strategy.net.LocalNoOpMessenger;
 import games.strategy.net.Messengers;
+import games.strategy.triplea.roguelike.RoguelikeProfileStore;
+import games.strategy.triplea.roguelike.RoguelikeRunService;
 import java.awt.Component;
 import java.util.Collection;
 import java.util.HashMap;
@@ -35,6 +40,7 @@ public class LocalLauncher implements ILauncher {
   private final Component parent;
   private final LaunchAction launchAction;
   private final PlayerTypes playerTypes;
+  @Nullable private final String roguelikeCountry;
 
   public LocalLauncher(
       final GameSelector gameSelector,
@@ -43,6 +49,17 @@ public class LocalLauncher implements ILauncher {
       final Component parent,
       final LaunchAction launchAction,
       final PlayerTypes playerTypes) {
+    this(gameSelector, randomSource, playerListing, parent, launchAction, playerTypes, null);
+  }
+
+  private LocalLauncher(
+      final GameSelector gameSelector,
+      final IRandomSource randomSource,
+      final PlayerListing playerListing,
+      final Component parent,
+      final LaunchAction launchAction,
+      final PlayerTypes playerTypes,
+      @Nullable final String roguelikeCountry) {
     this.randomSource = randomSource;
     this.playerListing = playerListing;
     this.gameSelector = gameSelector;
@@ -50,6 +67,7 @@ public class LocalLauncher implements ILauncher {
     this.parent = parent;
     this.launchAction = launchAction;
     this.playerTypes = playerTypes;
+    this.roguelikeCountry = roguelikeCountry;
   }
 
   @Override
@@ -61,6 +79,17 @@ public class LocalLauncher implements ILauncher {
   private Optional<ServerGame> loadGame() {
     try {
       playerListing.doPreGameStartDataModifications(gameData);
+      if (roguelikeCountry != null) {
+        final GamePlayer selectedPlayer = gameData.getPlayerList().getPlayerId(roguelikeCountry);
+        if (selectedPlayer == null) {
+          throw new IllegalArgumentException(
+              "Unknown roguelike starting country: " + roguelikeCountry);
+        }
+        final Change roguelikeStartChange =
+            new RoguelikeRunService(new RoguelikeProfileStore())
+                .startRun(gameData, selectedPlayer);
+        gameData.performChange(roguelikeStartChange);
+      }
       final Messengers messengers = new Messengers(new LocalNoOpMessenger());
       final Set<Player> gamePlayers =
           gameData.getGameLoader().newPlayers(playerListing.getLocalPlayerTypeMap(playerTypes));
@@ -99,19 +128,37 @@ public class LocalLauncher implements ILauncher {
       final Collection<? extends PlayerCountrySelection> playerRows,
       final Component parent,
       final LaunchAction launchAction) {
+    return create(gameSelectorModel, playerRows, parent, launchAction, null);
+  }
 
+  /** Creates a launcher that optionally starts a roguelike run for one human-controlled country. */
+  public static LocalLauncher create(
+      final GameSelectorModel gameSelectorModel,
+      final Collection<? extends PlayerCountrySelection> playerRows,
+      final Component parent,
+      final LaunchAction launchAction,
+      @Nullable final String roguelikeCountry) {
     final Map<String, PlayerTypes.Type> playerTypes =
         playerRows.stream()
             .collect(
                 Collectors.toMap(
-                    PlayerCountrySelection::getPlayerName, PlayerCountrySelection::getPlayerType));
+                    PlayerCountrySelection::getPlayerName,
+                    row ->
+                        roguelikeCountry == null || row.isHidden()
+                            ? row.getPlayerType()
+                            : row.getPlayerName().equals(roguelikeCountry)
+                                ? HeadedPlayerTypes.HUMAN_PLAYER
+                                : PlayerTypes.PRO_AI));
 
     final Map<String, Boolean> playersEnabled =
         playerRows.stream()
             .collect(
                 Collectors.toMap(
                     PlayerCountrySelection::getPlayerName,
-                    PlayerCountrySelection::isPlayerEnabled));
+                    row ->
+                        roguelikeCountry != null && !row.isHidden()
+                            ? true
+                            : row.isPlayerEnabled()));
 
     final PlayerListing playerListing =
         new PlayerListing(
@@ -125,6 +172,7 @@ public class LocalLauncher implements ILauncher {
         playerListing,
         parent,
         launchAction,
-        new PlayerTypes(launchAction.getPlayerTypes()));
+        new PlayerTypes(launchAction.getPlayerTypes()),
+        roguelikeCountry);
   }
 }

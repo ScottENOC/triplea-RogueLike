@@ -15,6 +15,9 @@ import games.strategy.triplea.attachments.ICondition;
 import games.strategy.triplea.attachments.PlayerAttachment;
 import games.strategy.triplea.attachments.TerritoryAttachment;
 import games.strategy.triplea.attachments.TriggerAttachment;
+import games.strategy.triplea.roguelike.RoguelikeProgressionService;
+import games.strategy.triplea.roguelike.RoguelikeRunState;
+import games.strategy.triplea.roguelike.RoguelikeVictoryCondition;
 import games.strategy.triplea.formatter.MyFormatter;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -43,6 +46,41 @@ public class EndRoundDelegate extends BaseTripleADelegate {
     }
     String victoryMessage;
     final GameState data = getData();
+    // Roguelike runs have their own elimination victory condition. Ignore map-specific victory
+    // checks (including legacy hard-coded capital checks) while this run is active.
+    if (RoguelikeRunState.isActive(data)) {
+      final RoguelikeRunState runState =
+          (RoguelikeRunState) data.getProperties().get(RoguelikeRunState.GAME_PROPERTY_KEY);
+      final GamePlayer selectedPlayer =
+          data.getPlayerList().getPlayerId(runState.getPlayerName());
+      if (selectedPlayer == null) {
+        throw new IllegalStateException(
+            "Roguelike selected country is missing: " + runState.getPlayerName());
+      }
+      switch (RoguelikeVictoryCondition.evaluate(data, selectedPlayer)) {
+        case PLAYER_DEFEATED -> {
+          recordRoguelikeOutcome(data, false);
+          signalGameOver(
+              selectedPlayer.getName() + " has been eliminated." + roguelikeRunSummary(data),
+              data.getPlayerList().getPlayers().stream()
+                  .filter(player -> !player.equals(selectedPlayer))
+                  .toList(),
+              bridge);
+        }
+        case COALITION_DEFEATED -> {
+          recordRoguelikeOutcome(data, true);
+          signalGameOver(
+              "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition."
+                  + roguelikeRunSummary(data),
+              Set.of(selectedPlayer),
+              bridge);
+        }
+        case ONGOING -> {
+          // Continue the run; all map-specific victory conditions are intentionally ignored.
+        }
+      }
+      return;
+    }
     if (Properties.getPacificTheater(getData().getProperties())) {
       final GamePlayer japanese = data.getPlayerList().getPlayerId(Constants.PLAYER_NAME_JAPANESE);
       final PlayerAttachment pa = PlayerAttachment.get(japanese);
@@ -188,6 +226,24 @@ public class EndRoundDelegate extends BaseTripleADelegate {
       final Collection<GamePlayer> winners =
           data.getAllianceTracker().getPlayersInAlliance("Allies");
       signalGameOver("Allies" + victoryMessage, winners, bridge);
+    }
+  }
+
+  private static String roguelikeRunSummary(final GameState data) {
+    try {
+      return RoguelikeProgressionService.getRunSummary(data);
+    } catch (final java.io.IOException e) {
+      // The outcome is already safely recorded; do not turn a presentation failure into a
+      // second game-ending failure.
+      return "<br/><br/>Campaign summary unavailable: " + e.getMessage();
+    }
+  }
+
+  private static void recordRoguelikeOutcome(final GameState data, final boolean won) {
+    try {
+      RoguelikeProgressionService.recordRunOutcome(data, won);
+    } catch (final java.io.IOException e) {
+      throw new IllegalStateException("Unable to persist roguelike run outcome", e);
     }
   }
 

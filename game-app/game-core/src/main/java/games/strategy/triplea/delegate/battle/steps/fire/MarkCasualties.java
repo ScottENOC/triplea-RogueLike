@@ -16,6 +16,8 @@ import games.strategy.triplea.delegate.battle.BattleActions;
 import games.strategy.triplea.delegate.battle.BattleState;
 import games.strategy.triplea.delegate.battle.MustFightBattle;
 import games.strategy.triplea.delegate.battle.steps.BattleStep;
+import games.strategy.triplea.roguelike.RoguelikeProgressionService;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -76,6 +78,19 @@ public class MarkCasualties implements BattleStep {
     }
 
     battleState.markCasualties(fireRoundState.getCasualties().getKilled(), side.getOpposite());
+
+    try {
+      RoguelikeProgressionService.awardConfirmedCasualties(
+          battleState.getGameData(),
+          battleState.getPlayer(side),
+          firingGroup,
+          fireRoundState.getCasualties().getKilled(),
+          side,
+          battleState.getBattleId(),
+          battleState.getStatus().getRound());
+    } catch (final IOException e) {
+      throw new IllegalStateException("Unable to persist roguelike casualty progression", e);
+    }
 
     if (returnFire == MustFightBattle.ReturnFire.SUBS) {
       battleActions.removeUnits(
