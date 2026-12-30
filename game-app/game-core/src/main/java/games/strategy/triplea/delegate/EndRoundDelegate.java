@@ -61,7 +61,7 @@ public class EndRoundDelegate extends BaseTripleADelegate {
         case PLAYER_DEFEATED -> {
           recordRoguelikeOutcome(data, false);
           signalGameOver(
-              selectedPlayer.getName() + " has been eliminated.",
+              selectedPlayer.getName() + " has been eliminated." + roguelikeRunSummary(data),
               data.getPlayerList().getPlayers().stream()
                   .filter(player -> !player.equals(selectedPlayer))
                   .toList(),
@@ -70,7 +70,8 @@ public class EndRoundDelegate extends BaseTripleADelegate {
         case COALITION_DEFEATED -> {
           recordRoguelikeOutcome(data, true);
           signalGameOver(
-              "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition.",
+              "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition."
+                  + roguelikeRunSummary(data),
               Set.of(selectedPlayer),
               bridge);
         }
@@ -225,6 +226,16 @@ public class EndRoundDelegate extends BaseTripleADelegate {
       final Collection<GamePlayer> winners =
           data.getAllianceTracker().getPlayersInAlliance("Allies");
       signalGameOver("Allies" + victoryMessage, winners, bridge);
+    }
+  }
+
+  private static String roguelikeRunSummary(final GameState data) {
+    try {
+      return RoguelikeProgressionService.getRunSummary(data);
+    } catch (final java.io.IOException e) {
+      // The outcome is already safely recorded; do not turn a presentation failure into a
+      // second game-ending failure.
+      return "<br/><br/>Campaign summary unavailable: " + e.getMessage();
     }
   }
 
