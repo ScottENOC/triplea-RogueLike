@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import games.strategy.engine.data.GameData;
+import games.strategy.engine.data.AllianceTracker;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.PlayerList;
 import games.strategy.engine.data.RelationshipType;
@@ -25,10 +26,13 @@ final class RoguelikeRunServiceTest {
     final GamePlayer selectedPlayer = mock(GamePlayer.class);
     final PlayerList playerList = mock(PlayerList.class);
     final RelationshipTypeList relationshipTypes = mock(RelationshipTypeList.class);
+    final AllianceTracker allianceTracker = mock(AllianceTracker.class);
     when(gameData.getProperties()).thenReturn(properties);
     when(gameData.getPlayerList()).thenReturn(playerList);
     when(playerList.getPlayers()).thenReturn(List.of(selectedPlayer));
     when(gameData.getRelationshipTypeList()).thenReturn(relationshipTypes);
+    when(gameData.getAllianceTracker()).thenReturn(allianceTracker);
+    when(allianceTracker.getAlliances()).thenReturn(java.util.Set.of());
     when(relationshipTypes.getDefaultWarRelationship()).thenReturn(mock(RelationshipType.class));
     when(relationshipTypes.getDefaultAlliedRelationship()).thenReturn(mock(RelationshipType.class));
     when(selectedPlayer.getName()).thenReturn("USSR");
