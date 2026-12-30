@@ -13,6 +13,7 @@ import games.strategy.engine.random.RandomStatsDetails;
 import games.strategy.engine.random.RandomStatsPanel;
 import games.strategy.triplea.ai.AiPause;
 import games.strategy.triplea.odds.calculator.BattleCalculatorDialog;
+import games.strategy.triplea.roguelike.RoguelikeRunState;
 import games.strategy.triplea.settings.ClientSetting;
 import games.strategy.triplea.settings.SettingsWindow;
 import games.strategy.triplea.ui.PoliticalStateOverview;
@@ -88,6 +89,12 @@ final class GameMenu {
                 && frame.getLocalPlayers().getLocalPlayers().stream().anyMatch(Player::isAi),
             () -> addPauseAi(frame))
         .addSeparator()
+        .addMenuItemIf(
+            RoguelikeRunState.isActive(gameData),
+            () ->
+                new JMenuItemBuilder("Roguelike Progression")
+                    .actionListener(() -> RoguelikeProgressionDialog.show(frame, gameData))
+                    .build())
         .addMenuItem(
             new JMenuItemBuilder(
                     I18n.text("game.GameMenu.engineSettings"),
