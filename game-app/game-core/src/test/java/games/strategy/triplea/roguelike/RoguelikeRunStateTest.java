@@ -38,9 +38,8 @@ final class RoguelikeRunStateTest {
         Map.of("infantry", new BigDecimal("100")),
         false,
         new BigDecimal("100"));
-    RoguelikeRunState.install(gameData, selectedPlayer, profile);
     final RoguelikeRunState state =
-        RoguelikeRunState.fromProfile("USSR", profile);
+        RoguelikeRunState.install(gameData, selectedPlayer, profile);
     when(properties.get(RoguelikeRunState.GAME_PROPERTY_KEY)).thenReturn(state);
 
     assertThat(RoguelikeRunState.attackBonus(gameData, selectedPlayer, infantry)).isEqualTo(2);
