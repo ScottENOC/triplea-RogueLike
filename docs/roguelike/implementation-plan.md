@@ -46,12 +46,13 @@ Existing save-game compatibility is a hard constraint. Avoid changing serialized
 
 - Added the country profile model with cumulative attack/defence XP per unit type and 100-point level thresholds.
 - Added versioned profile persistence under the user's TripleA data folder, written through a temporary file and atomic replacement where supported.
-- Added a run-state snapshot in game properties, keeping permanent meta-progression separate from the ordinary save while preserving that run's active bonuses on save/load.
+- Added a run-state snapshot in game properties, keeping permanent meta-progression separate from the ordinary save while preserving that run's active bonuses on save/load. The run service returns engine `Change` objects rather than mutating `GameData` directly.
 - Applied the run snapshot to `UnitAttachment` attack and defence calculations; the selected country receives bonuses by unit type, while all other players and unlisted types receive none.
+- Added a run-start change builder that sets the selected country at war with every other player and allies the other players with one another; the caller applies the composite change through `DelegateBridge`.
 - Added a casualty award service at `MarkCasualties`. It values destroyed units by their owner's TUV schedule, splits value over distinct firing unit types, and persists the award immediately with a duplicate-event guard.
 - Added profile persistence, fractional XP allocation and run-state tests. No CI result is available yet.
 
-The game setup entry point, opposing-alliance conversion, campaign turn/loss tracking and end-of-run UI are not implemented yet. The mode is not selectable in the game UI at this stage.
+The game setup UI hook, automatic assignment of all opponents to AI, campaign turn/loss tracking and end-of-run UI are not implemented yet. The alliance/run-start change builder exists, but the mode is not selectable in the game UI at this stage.
 
 ## Implementation sequence
 
