@@ -92,6 +92,25 @@ final class RoguelikeProfileStoreTest {
   }
 
   @Test
+  void completedCampaignTurnsAreIdempotentAndPersisted() throws Exception {
+    final RoguelikeProfileStore store = new RoguelikeProfileStore(temporaryDirectory);
+    final RoguelikeProfile profile = new RoguelikeProfile("USA");
+
+    assertThat(profile.recordCompletedTurn("run-a", 1)).isTrue();
+    assertThat(profile.recordCompletedTurn("run-a", 1)).isFalse();
+    assertThat(profile.recordCompletedTurn("run-a", 2)).isTrue();
+    assertThat(profile.recordCompletedTurn("run-b", 1)).isTrue();
+    store.save(profile);
+
+    final RoguelikeProfile loaded = store.load("USA");
+    assertThat(loaded.getTotalTurns()).isEqualTo(3);
+    assertThat(loaded.recordCompletedTurn("run-a", 2)).isFalse();
+    assertThat(loaded.recordCompletedTurn("run-b", 1)).isFalse();
+    assertThat(loaded.recordCompletedTurn("run-b", 2)).isTrue();
+    assertThat(loaded.getTotalTurns()).isEqualTo(4);
+  }
+
+  @Test
   void missingProfileStartsEmpty() throws Exception {
     final RoguelikeProfile profile =
         new RoguelikeProfileStore(temporaryDirectory).load("Germany");
