@@ -17,6 +17,7 @@ import games.strategy.engine.posted.game.pbem.PbemMessagePoster;
 import games.strategy.engine.random.IRandomStats.DiceType;
 import games.strategy.triplea.Constants;
 import games.strategy.triplea.Properties;
+import games.strategy.triplea.roguelike.RoguelikeProgressionService;
 import games.strategy.triplea.attachments.AbstractConditionsAttachment;
 import games.strategy.triplea.attachments.AbstractTriggerAttachment;
 import games.strategy.triplea.attachments.FireTriggerParams;
@@ -70,6 +71,11 @@ public class EndTurnDelegate extends AbstractEndTurnDelegate {
       endTurnReport.append(createsUnitsText).append("<br />");
     }
 
+    try {
+      RoguelikeProgressionService.recordCompletedTurn(bridge.getData(), bridge.getGamePlayer());
+    } catch (final java.io.IOException e) {
+      throw new IllegalStateException("Unable to persist roguelike campaign turn", e);
+    }
     return endTurnReport.toString();
   }
 
