@@ -139,6 +139,22 @@ public final class RoguelikeProgressionService {
     return true;
   }
 
+  /** Persists a completed or failed life exactly once. */
+  public static boolean recordRunOutcome(final GameData gameData, final boolean won)
+      throws IOException {
+    final RoguelikeRunState runState = RoguelikeRunState.getForAward(gameData);
+    if (runState == null) {
+      return false;
+    }
+    final RoguelikeProfileStore store = new RoguelikeProfileStore();
+    final RoguelikeProfile profile = store.load(runState.getPlayerName());
+    if (!profile.recordRunOutcome(runState.getRunId(), won)) {
+      return false;
+    }
+    store.save(profile);
+    return true;
+  }
+
   static Map<String, BigDecimal> splitValue(
       final BigDecimal total, final Collection<String> unitTypes) {
     final Map<String, BigDecimal> result = new TreeMap<>();
