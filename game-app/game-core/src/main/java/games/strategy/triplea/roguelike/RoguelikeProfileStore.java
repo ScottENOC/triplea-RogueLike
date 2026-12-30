@@ -35,6 +35,9 @@ public final class RoguelikeProfileStore {
   private static final String UNIT_TYPES_KEY = "unitTypes";
   private static final String AWARD_IDS_KEY = "processedAwardIds";
   private static final String TURN_IDS_KEY = "processedTurnIds";
+  private static final String WINS_KEY = "livesWon";
+  private static final String LOSSES_KEY = "livesLost";
+  private static final String OUTCOME_RUN_IDS_KEY = "processedOutcomeRunIds";
   private static final String ATTACK_XP_SUFFIX = ".attackXp";
   private static final String DEFENCE_XP_SUFFIX = ".defenceXp";
 
@@ -74,6 +77,8 @@ public final class RoguelikeProfileStore {
       profile.restoreStatistics(
           Long.parseLong(properties.getProperty(LIVES_KEY, "0")),
           Long.parseLong(properties.getProperty(TURNS_KEY, "0")),
+          Long.parseLong(properties.getProperty(WINS_KEY, "0")),
+          Long.parseLong(properties.getProperty(LOSSES_KEY, "0")),
           new BigDecimal(properties.getProperty(CASUALTIES_KEY, "0")),
           Integer.parseInt(properties.getProperty(HIGHEST_UPGRADE_KEY, "0")));
 
@@ -92,6 +97,9 @@ public final class RoguelikeProfileStore {
       for (final String encodedTurn : splitList(properties.getProperty(TURN_IDS_KEY, ""))) {
         profile.restoreProcessedTurn(decode(encodedTurn));
       }
+      for (final String encodedRun : splitList(properties.getProperty(OUTCOME_RUN_IDS_KEY, ""))) {
+        profile.restoreProcessedOutcomeRun(decode(encodedRun));
+      }
     } catch (final IllegalArgumentException e) {
       throw new IOException("Invalid roguelike profile data for " + country, e);
     }
@@ -104,6 +112,8 @@ public final class RoguelikeProfileStore {
     properties.setProperty(COUNTRY_KEY, profile.getCountry());
     properties.setProperty(LIVES_KEY, Long.toString(profile.getLivesUsed()));
     properties.setProperty(TURNS_KEY, Long.toString(profile.getTotalTurns()));
+    properties.setProperty(WINS_KEY, Long.toString(profile.getLivesWon()));
+    properties.setProperty(LOSSES_KEY, Long.toString(profile.getLivesLost()));
     properties.setProperty(CASUALTIES_KEY, profile.getCasualtiesInflicted().toPlainString());
     properties.setProperty(HIGHEST_UPGRADE_KEY, Integer.toString(profile.getHighestUpgradeLevel()));
 
@@ -127,6 +137,10 @@ public final class RoguelikeProfileStore {
     final TreeSet<String> encodedTurns = new TreeSet<>();
     profile.getProcessedTurnIds().forEach(id -> encodedTurns.add(encode(id)));
     properties.setProperty(TURN_IDS_KEY, String.join(",", encodedTurns));
+
+    final TreeSet<String> encodedOutcomes = new TreeSet<>();
+    profile.getProcessedOutcomeRunIds().forEach(id -> encodedOutcomes.add(encode(id)));
+    properties.setProperty(OUTCOME_RUN_IDS_KEY, String.join(",", encodedOutcomes));
 
     Files.createDirectories(profilesDirectory);
     final Path destination = profilePath(profile.getCountry());
