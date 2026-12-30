@@ -52,7 +52,7 @@ Existing save-game compatibility is a hard constraint. Avoid changing serialized
 - Added a casualty award service at `MarkCasualties`. It values destroyed units by their owner's TUV schedule, splits value over distinct firing unit types, and persists the award immediately with a duplicate-event guard.
 - Added profile persistence, fractional XP allocation and run-state tests. No CI result is available yet.
 
-The game setup UI hook, automatic assignment of all opponents to AI, campaign turn/loss tracking and end-of-run UI are not implemented yet. The alliance/run-start change builder exists, but the mode is not selectable in the game UI at this stage.
+The game setup UI hook, automatic assignment of all opponents to AI, campaign turn tracking and end-of-run UI are not implemented yet. The run-start change now rebuilds both relationship and statistics alliances, clears map-specific victory triggers, and disables map victory switches. While a roguelike snapshot is active, EndRoundDelegate bypasses all map-specific victory checks and uses a roguelike elimination rule instead: the selected country loses only after it has no territories and no surviving units anywhere; it wins only after every opponent has no territories and no surviving units. The mode is not selectable in the game UI at this stage.
 
 ## Implementation sequence
 
