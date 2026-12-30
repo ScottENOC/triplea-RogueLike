@@ -18,6 +18,7 @@ import java.util.TreeSet;
  */
 public final class RoguelikeProfile {
   public static final BigDecimal XP_PER_LEVEL = new BigDecimal("100");
+  public static final int MAX_UPGRADE_LEVEL = 6;
 
   private final String country;
   private final Map<String, UnitTypeProgression> unitTypes = new TreeMap<>();
@@ -151,6 +152,7 @@ public final class RoguelikeProfile {
             .mapToInt(progress -> Math.max(progress.getAttackLevel(), progress.getDefenceLevel()))
             .max()
             .orElse(0);
+    highestUpgradeLevel = Math.min(highestUpgradeLevel, MAX_UPGRADE_LEVEL);
   }
 
   private static String requireText(final String value, final String name) {
@@ -187,11 +189,13 @@ public final class RoguelikeProfile {
     }
 
     public int getAttackLevel() {
-      return attackXp.divideToIntegralValue(XP_PER_LEVEL).intValueExact();
+      return Math.min(
+          attackXp.divideToIntegralValue(XP_PER_LEVEL).intValueExact(), MAX_UPGRADE_LEVEL);
     }
 
     public int getDefenceLevel() {
-      return defenceXp.divideToIntegralValue(XP_PER_LEVEL).intValueExact();
+      return Math.min(
+          defenceXp.divideToIntegralValue(XP_PER_LEVEL).intValueExact(), MAX_UPGRADE_LEVEL);
     }
 
     private UnitTypeProgression award(final BigDecimal xp, final boolean attacking) {
