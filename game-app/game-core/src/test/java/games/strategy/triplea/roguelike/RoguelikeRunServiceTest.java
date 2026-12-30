@@ -24,9 +24,10 @@ final class RoguelikeRunServiceTest {
 
     final RoguelikeProfileStore store = new RoguelikeProfileStore(temporaryDirectory);
     final RoguelikeRunService service = new RoguelikeRunService(store);
-    final RoguelikeRunState runState = service.startRun(gameData, selectedPlayer);
+    final games.strategy.engine.data.Change startChange =
+        service.startRun(gameData, selectedPlayer);
 
-    assertThat(runState.getRunId()).isNotBlank();
+    assertThat(startChange.isEmpty()).isFalse();
     assertThat(store.load("USSR").getLivesUsed()).isEqualTo(1);
   }
 }
