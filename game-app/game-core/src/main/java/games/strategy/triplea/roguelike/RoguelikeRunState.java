@@ -2,12 +2,13 @@ package games.strategy.triplea.roguelike;
 
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.UnitType;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Map;
-import java.util.UUID;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.TreeMap;
 
 /**
@@ -37,7 +38,8 @@ public final class RoguelikeRunState implements Serializable {
     this.defenceBonuses = Collections.unmodifiableMap(new TreeMap<>(defenceBonuses));
   }
 
-  public static RoguelikeRunState fromProfile(final String playerName, final RoguelikeProfile profile) {
+  public static RoguelikeRunState fromProfile(
+      final String playerName, final RoguelikeProfile profile) {
     Objects.requireNonNull(profile);
     final Map<String, Integer> attack = new TreeMap<>();
     final Map<String, Integer> defence = new TreeMap<>();
@@ -78,7 +80,7 @@ public final class RoguelikeRunState implements Serializable {
 
   public static int defenceBonus(
       final GameData gameData, final GamePlayer player, final UnitType unitType) {
-    final RoguelikeRunState state = get(gameData);
+    final RoguelikeRunState state = getForAward(gameData);
     return state == null || !state.playerName.equals(player.getName())
         ? 0
         : state.defenceBonuses.getOrDefault(unitType.getName(), 0);
