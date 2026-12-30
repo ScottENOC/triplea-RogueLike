@@ -2,14 +2,13 @@ package games.strategy.triplea.roguelike;
 
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
-import games.strategy.engine.data.UnitType;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Map;
+import java.util.UUID;
 import java.util.Objects;
 import java.util.TreeMap;
-import games.strategy.triplea.roguelike.RoguelikeProfile.UnitTypeProgression;
 
 /**
  * Run-scoped snapshot of a country's permanent progression.
@@ -23,14 +22,17 @@ public final class RoguelikeRunState implements Serializable {
   public static final String GAME_PROPERTY_KEY = "triplea.roguelike.runState";
 
   private final String playerName;
+  private final String runId;
   private final Map<String, Integer> attackBonuses;
   private final Map<String, Integer> defenceBonuses;
 
   private RoguelikeRunState(
       final String playerName,
+      final String runId,
       final Map<String, Integer> attackBonuses,
       final Map<String, Integer> defenceBonuses) {
     this.playerName = Objects.requireNonNull(playerName);
+    this.runId = Objects.requireNonNull(runId);
     this.attackBonuses = Collections.unmodifiableMap(new TreeMap<>(attackBonuses));
     this.defenceBonuses = Collections.unmodifiableMap(new TreeMap<>(defenceBonuses));
   }
@@ -44,7 +46,7 @@ public final class RoguelikeRunState implements Serializable {
           attack.put(unitType, progression.getAttackLevel());
           defence.put(unitType, progression.getDefenceLevel());
         });
-    return new RoguelikeRunState(playerName, attack, defence);
+    return new RoguelikeRunState(playerName, UUID.randomUUID().toString(), attack, defence);
   }
 
   /** Installs a snapshot into the game save without changing permanent profile data. */
@@ -58,9 +60,17 @@ public final class RoguelikeRunState implements Serializable {
     gameData.getProperties().set(GAME_PROPERTY_KEY, fromProfile(selectedPlayer.getName(), profile));
   }
 
+  public String getRunId() {
+    return runId;
+  }
+
+  boolean isSelectedPlayer(final GamePlayer player) {
+    return playerName.equals(player.getName());
+  }
+
   public static int attackBonus(
       final GameData gameData, final GamePlayer player, final UnitType unitType) {
-    final RoguelikeRunState state = get(gameData);
+    final RoguelikeRunState state = getForAward(gameData);
     return state == null || !state.playerName.equals(player.getName())
         ? 0
         : state.attackBonuses.getOrDefault(unitType.getName(), 0);
@@ -74,7 +84,7 @@ public final class RoguelikeRunState implements Serializable {
         : state.defenceBonuses.getOrDefault(unitType.getName(), 0);
   }
 
-  private static RoguelikeRunState get(final GameData gameData) {
+  static RoguelikeRunState getForAward(final GameData gameData) {
     final Object value = gameData.getProperties().get(GAME_PROPERTY_KEY);
     return value instanceof RoguelikeRunState state ? state : null;
   }
