@@ -4,9 +4,11 @@ import games.strategy.engine.data.Change;
 import games.strategy.engine.data.CompositeChange;
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.IAttachment;
 import games.strategy.engine.data.RelationshipType;
 import games.strategy.engine.data.changefactory.ChangeFactory;
 import games.strategy.triplea.Constants;
+import games.strategy.triplea.attachments.TriggerAttachment;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +28,9 @@ public final class RoguelikeRunService {
    * Builds the relationship changes for the roguelike's one-country-versus-everyone setup.
    *
    * <p>The selected country is at war with every other player; all other players are allied with
-   * one another. The caller must apply the returned change through DelegateBridge.addChange().
+   * one another. Existing map victory triggers and victory thresholds are disabled so the map's
+   * original alliance objective cannot end a roguelike run prematurely. The caller must apply the
+   * returned change through DelegateBridge.addChange().
    */
   public static Change createOpposingAllianceChange(
       final GameData gameData, final GamePlayer selectedPlayer) {
@@ -61,6 +65,14 @@ public final class RoguelikeRunService {
               : Set.of("Roguelike Coalition"));
     }
     changes.add(ChangeFactory.replaceAlliances(gameData, allianceMemberships));
+    for (final GamePlayer player : players) {
+      for (final IAttachment attachment : player.getAttachments().values()) {
+        if (attachment instanceof TriggerAttachment trigger
+            && TriggerAttachment.victoryMatch().test(trigger)) {
+          changes.add(ChangeFactory.attachmentPropertyReset(trigger, "victory"));
+        }
+      }
+    }
     return changes;
   }
 
