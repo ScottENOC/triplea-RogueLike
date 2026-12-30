@@ -29,6 +29,9 @@ public final class RoguelikeRunService {
       final GameData gameData, final GamePlayer selectedPlayer) {
     final CompositeChange changes = new CompositeChange();
     final List<GamePlayer> players = gameData.getPlayerList().getPlayers();
+    if (!players.contains(selectedPlayer)) {
+      throw new IllegalArgumentException("Selected country is not part of this game");
+    }
     final RelationshipType war = gameData.getRelationshipTypeList().getDefaultWarRelationship();
     final RelationshipType allied =
         gameData.getRelationshipTypeList().getDefaultAlliedRelationship();
