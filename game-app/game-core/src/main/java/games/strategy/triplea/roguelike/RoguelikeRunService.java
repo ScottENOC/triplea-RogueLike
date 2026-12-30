@@ -6,6 +6,7 @@ import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.RelationshipType;
 import games.strategy.engine.data.changefactory.ChangeFactory;
+import games.strategy.engine.data.changefactory.ChangeFactory;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
@@ -52,14 +53,18 @@ public final class RoguelikeRunService {
    * Starts a new life for the selected country.
    *
    * <p>The permanent profile is loaded and the life counter is saved before the run snapshot is
-   * installed. The snapshot is then stored in GameData, so normal save/load preserves the bonuses
-   * for this run while future profiles remain outside ordinary save files.
+   * installed. The returned change must be applied through DelegateBridge.addChange(). The snapshot is
+   * then stored in GameData, so normal save/load preserves this run's bonuses while future
+   * profiles remain outside ordinary save files.
    */
-  public RoguelikeRunState startRun(
-      final GameData gameData, final GamePlayer selectedPlayer) throws IOException {
+  public Change startRun(final GameData gameData, final GamePlayer selectedPlayer)
+      throws IOException {
     final RoguelikeProfile profile = profileStore.load(selectedPlayer.getName());
     profile.recordNewLife();
     profileStore.save(profile);
-    return RoguelikeRunState.install(gameData, selectedPlayer, profile);
+    final RoguelikeRunState runState =
+        RoguelikeRunState.fromProfile(selectedPlayer.getName(), profile);
+    return ChangeFactory.setProperty(
+        RoguelikeRunState.GAME_PROPERTY_KEY, runState, gameData);
   }
 }
