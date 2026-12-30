@@ -9,6 +9,7 @@ import games.strategy.engine.delegate.IDelegateBridge;
 import games.strategy.engine.message.IRemote;
 import games.strategy.triplea.Constants;
 import games.strategy.triplea.Properties;
+import games.strategy.triplea.roguelike.RoguelikeRunState;
 import games.strategy.triplea.attachments.AbstractTriggerAttachment;
 import games.strategy.triplea.attachments.FireTriggerParams;
 import games.strategy.triplea.attachments.ICondition;
@@ -43,6 +44,11 @@ public class EndRoundDelegate extends BaseTripleADelegate {
     }
     String victoryMessage;
     final GameState data = getData();
+    // Roguelike runs have their own elimination victory condition. Ignore map-specific victory
+    // checks (including legacy hard-coded capital checks) while this run is active.
+    if (RoguelikeRunState.isActive((games.strategy.engine.data.GameData) data)) {
+      return;
+    }
     if (Properties.getPacificTheater(getData().getProperties())) {
       final GamePlayer japanese = data.getPlayerList().getPlayerId(Constants.PLAYER_NAME_JAPANESE);
       final PlayerAttachment pa = PlayerAttachment.get(japanese);
