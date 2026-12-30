@@ -2,6 +2,7 @@ package games.strategy.triplea.roguelike;
 
 import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
+import games.strategy.engine.data.GameState;
 import games.strategy.engine.data.UnitType;
 import java.io.Serial;
 import java.io.Serializable;
@@ -76,11 +77,11 @@ public final class RoguelikeRunState implements Serializable {
         : state.defenceBonuses.getOrDefault(unitType.getName(), 0);
   }
 
-  public static boolean isActive(final GameData gameData) {
+  public static boolean isActive(final GameState gameData) {
     return getForAward(gameData) != null;
   }
 
-  static RoguelikeRunState getForAward(final GameData gameData) {
+  static RoguelikeRunState getForAward(final GameState gameData) {
     final Object value = gameData.getProperties().get(GAME_PROPERTY_KEY);
     return value instanceof RoguelikeRunState state ? state : null;
   }
