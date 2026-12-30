@@ -123,6 +123,22 @@ public final class RoguelikeProgressionService {
         + unitIds;
   }
 
+  /** Persists one completed selected-country turn across all lives in its profile. */
+  public static boolean recordCompletedTurn(
+      final GameData gameData, final GamePlayer endingPlayer) throws IOException {
+    final RoguelikeRunState runState = RoguelikeRunState.getForAward(gameData);
+    if (runState == null || !runState.isSelectedPlayer(endingPlayer)) {
+      return false;
+    }
+    final RoguelikeProfileStore store = new RoguelikeProfileStore();
+    final RoguelikeProfile profile = store.load(endingPlayer.getName());
+    if (!profile.recordCompletedTurn(runState.getRunId(), gameData.getSequence().getRound())) {
+      return false;
+    }
+    store.save(profile);
+    return true;
+  }
+
   static Map<String, BigDecimal> splitValue(
       final BigDecimal total, final Collection<String> unitTypes) {
     final Map<String, BigDecimal> result = new TreeMap<>();
