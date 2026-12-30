@@ -3,13 +3,17 @@ package games.strategy.triplea.roguelike;
 import games.strategy.engine.ClientFileSystemHelper;
 import games.strategy.triplea.roguelike.RoguelikeProfile.UnitTypeProgression;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeSet;
@@ -69,14 +73,14 @@ public final class RoguelikeProfileStore {
       profile.restoreStatistics(
           Long.parseLong(properties.getProperty(LIVES_KEY, "0")),
           Long.parseLong(properties.getProperty(TURNS_KEY, "0")),
-          new java.math.BigDecimal(properties.getProperty(CASUALTIES_KEY, "0")),
+          new BigDecimal(properties.getProperty(CASUALTIES_KEY, "0")),
           Integer.parseInt(properties.getProperty(HIGHEST_UPGRADE_KEY, "0")));
 
       for (final String encodedType : splitList(properties.getProperty(UNIT_TYPES_KEY, ""))) {
         final String unitType = decode(encodedType);
         profile.restoreUnitType(
             unitType,
-            new java.math.BigDecimal(
+            new BigDecimal(
                 properties.getProperty(unitTypeKey(encodedType, ATTACK_XP_SUFFIX), "0")),
             new java.math.BigDecimal(
                 properties.getProperty(unitTypeKey(encodedType, DEFENCE_XP_SUFFIX), "0")));
@@ -151,17 +155,17 @@ public final class RoguelikeProfileStore {
   private static String encode(final String value) {
     return Base64.getUrlEncoder()
         .withoutPadding()
-        .encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        .encodeToString(value.getBytes(StandardCharsets.UTF_8));
   }
 
   private static String decode(final String value) {
-    return new String(Base64.getUrlDecoder().decode(value), java.nio.charset.StandardCharsets.UTF_8);
+    return new String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8);
   }
 
   private static java.util.List<String> splitList(final String value) {
     if (value.isBlank()) {
-      return java.util.List.of();
+      return List.of();
     }
-    return java.util.Arrays.asList(value.split(","));
+    return Arrays.asList(value.split(","));
   }
 }
