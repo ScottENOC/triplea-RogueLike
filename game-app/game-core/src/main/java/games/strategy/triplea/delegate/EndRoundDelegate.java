@@ -10,6 +10,7 @@ import games.strategy.engine.message.IRemote;
 import games.strategy.triplea.Constants;
 import games.strategy.triplea.Properties;
 import games.strategy.triplea.roguelike.RoguelikeRunState;
+import games.strategy.triplea.roguelike.RoguelikeVictoryCondition;
 import games.strategy.triplea.attachments.AbstractTriggerAttachment;
 import games.strategy.triplea.attachments.FireTriggerParams;
 import games.strategy.triplea.attachments.ICondition;
@@ -47,6 +48,31 @@ public class EndRoundDelegate extends BaseTripleADelegate {
     // Roguelike runs have their own elimination victory condition. Ignore map-specific victory
     // checks (including legacy hard-coded capital checks) while this run is active.
     if (RoguelikeRunState.isActive(data)) {
+      final RoguelikeRunState runState =
+          (RoguelikeRunState) data.getProperties().get(RoguelikeRunState.GAME_PROPERTY_KEY);
+      final GamePlayer selectedPlayer =
+          data.getPlayerList().getPlayerId(runState.getPlayerName());
+      if (selectedPlayer == null) {
+        throw new IllegalStateException(
+            "Roguelike selected country is missing: " + runState.getPlayerName());
+      }
+      switch (RoguelikeVictoryCondition.evaluate(data, selectedPlayer)) {
+        case PLAYER_DEFEATED ->
+            signalGameOver(
+                selectedPlayer.getName() + " has been eliminated.",
+                data.getPlayerList().getPlayers().stream()
+                    .filter(player -> !player.equals(selectedPlayer))
+                    .toList(),
+                bridge);
+        case COALITION_DEFEATED ->
+            signalGameOver(
+                "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition.",
+                Set.of(selectedPlayer),
+                bridge);
+        case ONGOING -> {
+          // Continue the run; all map-specific victory conditions are intentionally ignored.
+        }
+      }
       return;
     }
     if (Properties.getPacificTheater(getData().getProperties())) {
