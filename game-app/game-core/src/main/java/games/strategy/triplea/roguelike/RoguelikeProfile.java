@@ -11,8 +11,9 @@ import java.util.TreeSet;
 /**
  * Permanent meta-progression for one starting-country profile.
  *
- * <p>Progress is keyed by unit type, not individual units. Cumulative XP is retained so the number of levels and the fractional remainder can be derived
- * without losing history. Each complete 100 XP grants one level. This object is deliberately independent of GameData and
+ * <p>Progress is keyed by unit type, not individual units. Cumulative XP is retained so the
+ * number of levels and the fractional remainder can be derived without losing history. Each
+ * complete 100 XP grants one level. This object is deliberately independent of GameData and
  * ordinary save-game serialization.
  */
 public final class RoguelikeProfile {
@@ -131,7 +132,8 @@ public final class RoguelikeProfile {
     recalculateHighestUpgrade();
   }
 
-  void restoreUnitType(final String unitType, final BigDecimal attackXp, final BigDecimal defenceXp) {
+  void restoreUnitType(
+      final String unitType, final BigDecimal attackXp, final BigDecimal defenceXp) {
     unitTypes.put(
         requireText(unitType, "unitType"),
         new UnitTypeProgression(attackXp, defenceXp));
