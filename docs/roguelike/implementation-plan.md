@@ -29,7 +29,7 @@ This is the correct integration boundary for phase-local XP awards. It preserves
 
 ### Casualty valuation
 
-Use TripleA's existing TuvCostsCalculator as the initial source of casualty value rather than counting unit pieces or inventing a second valuation system. It resolves a per-player unit value from production rules, uses XML TUV overrides where supplied, and accounts for consumed units. The implementation must explicitly decide which player's valuation is used for casualties and cache the result per game/player. Tests must cover units that are not directly purchasable and units with XML TUV.
+Use TripleA's existing TuvCostsCalculator as the initial source of casualty value rather than counting unit pieces or inventing a second valuation system. It resolves a per-player unit value from production rules, uses XML TUV overrides where supplied, and accounts for consumed units. The current award path values each destroyed unit using its owner's schedule; the calculator caches each owner schedule within the award. Tests still need to cover units that are not directly purchasable and units with XML TUV.
 
 ### Progression ownership and persistence
 
@@ -38,9 +38,20 @@ Do not put roguelike progression on individual Unit objects: that would fail the
 The planned separation is:
 1. A run-scoped rules adapter that exposes the selected country's attack/defence bonuses to combat calculations.
 2. A profile store outside ordinary game saves, keyed by starting country, holding fractional XP, levels and campaign statistics.
-3. A run identifier and monotonically increasing casualty-award identifier so replay/reload cannot credit the same event twice.
+3. A persisted run UUID plus a stable battle/round/side/firing-group award key so replay/reload cannot credit the same event twice.
 
 Existing save-game compatibility is a hard constraint. Avoid changing serialized fields on existing GameDataComponent classes unless there is a compelling migration plan and compatibility tests.
+
+## Current implementation status
+
+- Added the country profile model with cumulative attack/defence XP per unit type and 100-point level thresholds.
+- Added versioned profile persistence under the user's TripleA data folder, written through a temporary file and atomic replacement where supported.
+- Added a run-state snapshot in game properties, keeping permanent meta-progression separate from the ordinary save while preserving that run's active bonuses on save/load.
+- Applied the run snapshot to `UnitAttachment` attack and defence calculations; the selected country receives bonuses by unit type, while all other players and unlisted types receive none.
+- Added a casualty award service at `MarkCasualties`. It values destroyed units by their owner's TUV schedule, splits value over distinct firing unit types, and persists the award immediately with a duplicate-event guard.
+- Added profile persistence, fractional XP allocation and run-state tests. No CI result is available yet.
+
+The game setup entry point, opposing-alliance conversion, campaign turn/loss tracking and end-of-run UI are not implemented yet. The mode is not selectable in the game UI at this stage.
 
 ## Implementation sequence
 
