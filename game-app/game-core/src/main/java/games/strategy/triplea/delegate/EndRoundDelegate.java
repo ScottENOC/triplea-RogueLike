@@ -46,7 +46,7 @@ public class EndRoundDelegate extends BaseTripleADelegate {
     final GameState data = getData();
     // Roguelike runs have their own elimination victory condition. Ignore map-specific victory
     // checks (including legacy hard-coded capital checks) while this run is active.
-    if (RoguelikeRunState.isActive((games.strategy.engine.data.GameData) data)) {
+    if (RoguelikeRunState.isActive(data)) {
       return;
     }
     if (Properties.getPacificTheater(getData().getProperties())) {
