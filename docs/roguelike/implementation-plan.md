@@ -17,7 +17,7 @@ Add an optional single-player roguelike mode to TripleA while preserving every e
 - Credit only unit types in the firing group that actually fired in that phase. Do not credit units that merely participated in the wider battle.
 - When individual kill attribution is unavailable, split the casualty value evenly across the distinct eligible firing unit types. Preserve fractional remainder in the XP ledger. For example, a 15-point casualty value caused by infantry and artillery gives 7.5 to each type.
 - AA fire is credited according to whether it is offensive or defensive. Naval bombardment is attack XP.
-- Campaign records should track starting country, lives, total turns, peak upgrades and casualties inflicted. Time played may be added if it can be measured reliably.
+- Campaign records should track starting country, lives used, selected-country turns completed across all attempts, peak upgrades and casualties inflicted. Life outcome counts (wins/losses) and time played may be added if they can be measured reliably.
 
 ## Engine findings
 
@@ -50,9 +50,9 @@ Existing save-game compatibility is a hard constraint. Avoid changing serialized
 - Applied the run snapshot to `UnitAttachment` attack and defence calculations; the selected country receives bonuses by unit type, while all other players and unlisted types receive none.
 - Added a run-start change builder that sets the selected country at war with every other player and allies the other players with one another; the caller applies the composite change through `DelegateBridge`.
 - Added a casualty award service at `MarkCasualties`. It values destroyed units by their owner's TUV schedule, splits value over distinct firing unit types, and persists the award immediately with a duplicate-event guard.
-- Added profile persistence, fractional XP allocation and run-state tests. No CI result is available yet.
+- Added profile persistence, fractional XP allocation, idempotent completed-turn tracking and run-state tests. Tests have not yet been executed; no CI result is available yet.
 
-A roguelike checkbox and starting-country selector are now available in local game setup. When enabled, the selected country is assigned to the human and every other visible country is assigned to the Hard AI; hidden map players retain their configured type. The local launcher installs the run before game startup. The run-start change rebuilds both relationship and statistics alliances, clears map-specific victory triggers, and disables map victory switches. While a roguelike snapshot is active, EndRoundDelegate bypasses all map-specific victory checks and uses a roguelike elimination rule instead: the selected country loses only after it has no territories and no surviving units anywhere; it wins only after every opponent has no territories and no surviving units. Campaign turn tracking and end-of-run UI remain outstanding.
+A roguelike checkbox and starting-country selector are now available in local game setup. When enabled, the selected country is assigned to the human and every other visible country is assigned to the Hard AI; hidden map players retain their configured type. The local launcher installs the run before game startup. The run-start change rebuilds both relationship and statistics alliances, clears map-specific victory triggers, and disables map victory switches. While a roguelike snapshot is active, EndRoundDelegate bypasses all map-specific victory checks and uses a roguelike elimination rule instead: the selected country loses only after it has no territories and no surviving units anywhere; it wins only after every opponent has no territories and no surviving units. Completed selected-country turns are now recorded in the permanent profile once per run and round, including turns where the country cannot collect income; replaying the end-turn delegate does not double-count. End-of-run UI and life outcome statistics remain outstanding.
 
 ## Implementation sequence
 
