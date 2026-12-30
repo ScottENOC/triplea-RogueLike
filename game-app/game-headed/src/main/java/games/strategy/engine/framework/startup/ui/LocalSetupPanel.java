@@ -82,8 +82,9 @@ public class LocalSetupPanel extends SetupPanel implements Observer {
             new Insets(10, 5, 5, 5),
             0,
             0));
+    revalidate();
+    repaint();
   }
-
 
   @Override
   public List<Action> getUserActions() {
