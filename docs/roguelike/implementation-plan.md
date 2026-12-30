@@ -52,11 +52,11 @@ Existing save-game compatibility is a hard constraint. Avoid changing serialized
 - Added a casualty award service at `MarkCasualties`. It values destroyed units by their owner's TUV schedule, splits value over distinct firing unit types, and persists the award immediately with a duplicate-event guard.
 - Added profile persistence, fractional XP allocation and run-state tests. No CI result is available yet.
 
-The game setup UI hook, automatic assignment of all opponents to AI, campaign turn tracking and end-of-run UI are not implemented yet. The run-start change now rebuilds both relationship and statistics alliances, clears map-specific victory triggers, and disables map victory switches. While a roguelike snapshot is active, EndRoundDelegate bypasses all map-specific victory checks and uses a roguelike elimination rule instead: the selected country loses only after it has no territories and no surviving units anywhere; it wins only after every opponent has no territories and no surviving units. The mode is not selectable in the game UI at this stage.
+A roguelike checkbox and starting-country selector are now available in local game setup. When enabled, the selected country is assigned to the human and every other visible country is assigned to the Hard AI; hidden map players retain their configured type. The local launcher installs the run before game startup. The run-start change rebuilds both relationship and statistics alliances, clears map-specific victory triggers, and disables map victory switches. While a roguelike snapshot is active, EndRoundDelegate bypasses all map-specific victory checks and uses a roguelike elimination rule instead: the selected country loses only after it has no territories and no surviving units anywhere; it wins only after every opponent has no territories and no surviving units. Campaign turn tracking and end-of-run UI remain outstanding.
 
 ## Implementation sequence
 
-1. Add the isolated roguelike mode entry point and starting-country selection without changing standard game setup.
+1. Complete and validate the local setup mode entry point and starting-country selection without changing standard game setup.
 2. Add profile model and durable, atomic profile persistence, keyed by country.
 3. Add a run-scoped combat-stat modifier that applies only to the selected country and all its units of the matching type, including purchased units.
 4. Award attack/defence XP from the confirmed firing-group casualty step, with exact phase attribution, TUV valuation, fractional remainder and duplicate protection.
