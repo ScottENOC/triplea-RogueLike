@@ -166,26 +166,40 @@ public final class RoguelikeProgressionService {
         new RoguelikeProfileStore().load(runState.getPlayerName());
     final StringBuilder summary =
         new StringBuilder("<br/><br/><b>Campaign record</b>: ")
-            .append("lives ").append(profile.getLivesUsed())
-            .append(" (").append(profile.getLivesWon()).append(" wins / ")
-            .append(profile.getLivesLost()).append(" losses), ")
-            .append(profile.getTotalTurns()).append(" turns, casualty value ")
+            .append("lives ")
+            .append(profile.getLivesUsed())
+            .append(" (")
+            .append(profile.getLivesWon())
+            .append(" wins / ")
+            .append(profile.getLivesLost())
+            .append(" losses), ")
+            .append(profile.getTotalTurns())
+            .append(" turns, casualty value ")
             .append(profile.getCasualtiesInflicted().stripTrailingZeros().toPlainString())
-            .append(", peak upgrade ").append(profile.getHighestUpgradeLevel()).append('.');
+            .append(", peak upgrade ")
+            .append(profile.getHighestUpgradeLevel())
+            .append('.');
     if (!profile.getUnitTypes().isEmpty()) {
       summary.append("<br/><b>Unit progression</b>: ");
       boolean first = true;
-      for (final Map.Entry<String, UnitTypeProgression> entry : profile.getUnitTypes().entrySet()) {
+      for (final Map.Entry<String, UnitTypeProgression> entry :
+          profile.getUnitTypes().entrySet()) {
         if (!first) {
           summary.append("; ");
         }
         first = false;
         final UnitTypeProgression progression = entry.getValue();
-        summary.append(entry.getKey()).append(" ATK ")
-            .append(progression.getAttackLevel()).append(" (")
-            .append(progression.getAttackXp().stripTrailingZeros().toPlainString()).append(" XP), DEF ")
-            .append(progression.getDefenceLevel()).append(" (")
-            .append(progression.getDefenceXp().stripTrailingZeros().toPlainString()).append(" XP)");
+        summary
+            .append(entry.getKey())
+            .append(" ATK ")
+            .append(progression.getAttackLevel())
+            .append(" (")
+            .append(progression.getAttackXp().stripTrailingZeros().toPlainString())
+            .append(" XP), DEF ")
+            .append(progression.getDefenceLevel())
+            .append(" (")
+            .append(progression.getDefenceXp().stripTrailingZeros().toPlainString())
+            .append(" XP)");
       }
       summary.append('.');
     }
