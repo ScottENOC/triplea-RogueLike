@@ -10,7 +10,7 @@ Add an optional single-player roguelike mode to TripleA while preserving every e
 - Only the selected country earns progression. AI-controlled countries never gain XP.
 - Progression is national and keyed by unit type, not individual unit. Newly purchased units inherit the current national unit-type bonuses.
 - Attack and defence XP are tracked separately for every unit type.
-- Every 100 casualty-value points credited in a role grants +1 to that unit type's corresponding combat stat. Subtract 100 per level and preserve any remainder. No cap in the initial version.
+- Every 100 casualty-value points credited in a role grants +1 to that unit type's corresponding combat stat. Preserve fractional XP and continue recording it after the upgrade reaches level 6, but cap effective attack and defence upgrade levels at 6. No unit type can receive a seventh progression bonus.
 - Progress is permanent across runs and stored independently for each starting country. Losing a battle or run does not erase XP.
 - Award XP as each firing group's casualties are confirmed, between combat phases/rounds. Do not wait until the battle ends.
 - Award XP even if the player's firing units are destroyed in that battle or the player ultimately loses.
@@ -68,5 +68,5 @@ The game setup UI hook, automatic assignment of all opponents to AI, campaign tu
 - Do not change default TripleA scenarios or maps.
 - Do not award XP to AI opponents.
 - Do not award XP by individual unit identity.
-- Do not add an XP ceiling in the first implementation.
+- Cap attack and defence progression levels at 6; retain XP totals and fractional remainder for the campaign record.
 - Do not change network remote APIs for this single-player feature.
