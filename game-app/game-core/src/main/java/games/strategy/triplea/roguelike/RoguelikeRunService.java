@@ -6,9 +6,13 @@ import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.RelationshipType;
 import games.strategy.engine.data.changefactory.ChangeFactory;
+import games.strategy.triplea.Constants;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** Coordinates starting a roguelike life and attaching its progression snapshot to a new game. */
 public final class RoguelikeRunService {
@@ -48,6 +52,15 @@ public final class RoguelikeRunService {
         }
       }
     }
+    final Map<String, Set<String>> allianceMemberships = new TreeMap<>();
+    for (final GamePlayer player : players) {
+      allianceMemberships.put(
+          player.getName(),
+          player.equals(selectedPlayer)
+              ? Set.of(selectedPlayer.getName())
+              : Set.of("Roguelike Coalition"));
+    }
+    changes.add(ChangeFactory.replaceAlliances(gameData, allianceMemberships));
     return changes;
   }
 
@@ -68,6 +81,11 @@ public final class RoguelikeRunService {
         RoguelikeRunState.fromProfile(selectedPlayer.getName(), profile);
     return new CompositeChange(
         createOpposingAllianceChange(gameData, selectedPlayer),
-        ChangeFactory.setProperty(RoguelikeRunState.GAME_PROPERTY_KEY, runState, gameData));
+        ChangeFactory.setProperty(RoguelikeRunState.GAME_PROPERTY_KEY, runState, gameData),
+        ChangeFactory.setProperty(Constants.TOTAL_VICTORY, false, gameData),
+        ChangeFactory.setProperty(Constants.PROJECTION_OF_POWER, false, gameData),
+        ChangeFactory.setProperty(Constants.HONORABLE_SURRENDER, false, gameData),
+        ChangeFactory.setProperty(Constants.ECONOMIC_VICTORY, false, gameData),
+        ChangeFactory.setProperty(Constants.TRIGGERED_VICTORY, false, gameData));
   }
 }
