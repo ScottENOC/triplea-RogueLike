@@ -61,18 +61,18 @@ public class EndRoundDelegate extends BaseTripleADelegate {
         case PLAYER_DEFEATED -> {
           recordRoguelikeOutcome(data, false);
           signalGameOver(
-                selectedPlayer.getName() + " has been eliminated.",
-                data.getPlayerList().getPlayers().stream()
-                    .filter(player -> !player.equals(selectedPlayer))
-                    .toList(),
-                bridge);
+              selectedPlayer.getName() + " has been eliminated.",
+              data.getPlayerList().getPlayers().stream()
+                  .filter(player -> !player.equals(selectedPlayer))
+                  .toList(),
+              bridge);
         }
         case COALITION_DEFEATED -> {
           recordRoguelikeOutcome(data, true);
           signalGameOver(
-                "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition.",
-                Set.of(selectedPlayer),
-                bridge);
+              "Roguelike Total Victory: " + selectedPlayer.getName() + " defeated the coalition.",
+              Set.of(selectedPlayer),
+              bridge);
         }
         case ONGOING -> {
           // Continue the run; all map-specific victory conditions are intentionally ignored.
