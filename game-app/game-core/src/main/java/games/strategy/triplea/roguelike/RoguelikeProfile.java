@@ -24,8 +24,11 @@ public final class RoguelikeProfile {
   private final Map<String, UnitTypeProgression> unitTypes = new TreeMap<>();
   private final Set<String> processedAwardIds = new TreeSet<>();
   private final Set<String> processedTurnIds = new TreeSet<>();
+  private final Set<String> processedOutcomeRunIds = new TreeSet<>();
   private long livesUsed;
   private long totalTurns;
+  private long livesWon;
+  private long livesLost;
   private BigDecimal casualtiesInflicted = BigDecimal.ZERO;
   private int highestUpgradeLevel;
 
@@ -49,12 +52,24 @@ public final class RoguelikeProfile {
     return Collections.unmodifiableSet(processedTurnIds);
   }
 
+  public Set<String> getProcessedOutcomeRunIds() {
+    return Collections.unmodifiableSet(processedOutcomeRunIds);
+  }
+
   public long getLivesUsed() {
     return livesUsed;
   }
 
   public long getTotalTurns() {
     return totalTurns;
+  }
+
+  public long getLivesWon() {
+    return livesWon;
+  }
+
+  public long getLivesLost() {
+    return livesLost;
   }
 
   public BigDecimal getCasualtiesInflicted() {
@@ -127,6 +142,20 @@ public final class RoguelikeProfile {
     return true;
   }
 
+  /** Records the final outcome of a life once, including when the end-round delegate is replayed. */
+  public boolean recordRunOutcome(final String runId, final boolean won) {
+    final String checkedRunId = requireText(runId, "runId");
+    if (!processedOutcomeRunIds.add(checkedRunId)) {
+      return false;
+    }
+    if (won) {
+      livesWon++;
+    } else {
+      livesLost++;
+    }
+    return true;
+  }
+
   public void recordTurns(final long turns) {
     if (turns < 0) {
       throw new IllegalArgumentException("turns must not be negative");
@@ -166,6 +195,12 @@ public final class RoguelikeProfile {
 
   void restoreProcessedTurn(final String turnId) {
     processedTurnIds.add(requireText(turnId, "turnId"));
+  }
+
+  void restoreRunOutcome(final String runId, final boolean won) {
+    if (recordRunOutcome(runId, won)) {
+      return;
+    }
   }
 
   private void recalculateHighestUpgrade() {
