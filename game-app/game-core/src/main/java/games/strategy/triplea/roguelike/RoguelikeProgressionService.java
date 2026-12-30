@@ -93,7 +93,7 @@ public final class RoguelikeProgressionService {
     return true;
   }
 
-  private static Map<String, BigDecimal> splitValue(
+  static Map<String, BigDecimal> splitValue(
       final BigDecimal total, final Collection<String> unitTypes) {
     final Map<String, BigDecimal> result = new TreeMap<>();
     final ArrayList<String> orderedTypes = new ArrayList<>(unitTypes);
