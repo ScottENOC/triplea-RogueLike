@@ -197,10 +197,8 @@ public final class RoguelikeProfile {
     processedTurnIds.add(requireText(turnId, "turnId"));
   }
 
-  void restoreRunOutcome(final String runId, final boolean won) {
-    if (recordRunOutcome(runId, won)) {
-      return;
-    }
+  void restoreProcessedOutcomeRun(final String runId) {
+    processedOutcomeRunIds.add(requireText(runId, "runId"));
   }
 
   private void recalculateHighestUpgrade() {
