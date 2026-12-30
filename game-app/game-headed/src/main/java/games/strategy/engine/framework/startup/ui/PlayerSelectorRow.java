@@ -250,16 +250,8 @@ public class PlayerSelectorRow implements PlayerCountrySelection {
     }
   }
 
-  void setPlayerEnabled(final boolean playerEnabled) {
-    if (player.isHidden()) {
-      return;
-    }
-    enabled = playerEnabled;
-    enabledCheckBox.setSelected(playerEnabled);
-    setWidgetActivation();
-  }
-
-  boolean isHidden() {
+  @Override
+  public boolean isHidden() {
     return player.isHidden();
   }
 
