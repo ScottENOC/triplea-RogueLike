@@ -8,13 +8,13 @@ import games.strategy.engine.data.GameData;
 import games.strategy.engine.data.GamePlayer;
 import games.strategy.engine.data.Unit;
 import games.strategy.engine.data.UnitType;
-import games.strategy.triplea.delegate.battle.BattleState;
-import java.util.UUID;
 import games.strategy.engine.data.properties.GameProperties;
+import games.strategy.triplea.delegate.battle.BattleState;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 final class RoguelikeRunStateTest {
